@@ -1,5 +1,6 @@
-import { ChevronLeft, ChevronRight, Clock, Cpu } from 'lucide-react';
-import { BLOQUES, TRAMOS_RED } from '../data/bloques';
+import { Cpu, Film } from 'lucide-react';
+import { BLOQUES_GPON } from '../data/bloques';
+import NocVideoPlayer from './NocVideoPlayer';
 import DebateCard from './DebateCard';
 import InstructorNotes from './InstructorNotes';
 import TopologyDiagram from './diagrams/TopologyDiagram';
@@ -9,14 +10,10 @@ import OpticalBudgetSimulator from './OpticalBudgetSimulator';
 import FieldChecklist from './FieldChecklist';
 import {
   CentralSfpVisual,
-  DiagnosticBranchesVisual,
   DwdmTransportVisual,
-  LogicalStackVisual,
   OdnWdmVisual,
   OntProvisioningVisual,
 } from './BlockVisualExtras';
-
-const TRAMO_MAP = Object.fromEntries(TRAMOS_RED.map((t) => [t.id, t]));
 
 function renderComponenteVisual(tipo) {
   switch (tipo) {
@@ -30,18 +27,17 @@ function renderComponenteVisual(tipo) {
       return <OntProvisioningVisual />;
     case 'optical-simulator':
       return <OpticalBudgetSimulator />;
-    case 'diagnostic-branches':
-      return <DiagnosticBranchesVisual />;
     case 'tdma-rogue':
       return <TdmaRogueDiagram />;
-    case 'logical-stack':
-      return <LogicalStackVisual />;
     case 'apc-upc':
       return <ConnectorComparisonDiagram />;
-    case 'dwdm-transport':
-      return <DwdmTransportVisual />;
-    case 'field-checklist':
-      return <FieldChecklist />;
+    case 'dwdm-and-checklist':
+      return (
+        <div className="space-y-5">
+          <DwdmTransportVisual />
+          <FieldChecklist />
+        </div>
+      );
     default:
       return null;
   }
@@ -53,43 +49,30 @@ export default function BlockSlide({
   onToggleRespuesta,
   guionAbierto,
   onToggleGuion,
-  onPrev,
-  onNext,
   onSelectBlock,
 }) {
-  const tramo = TRAMO_MAP[bloque.tramo];
-  const isFirst = bloque.id === 1;
-  const isLast = bloque.id === BLOQUES.length;
-
   return (
-    <main
-      key={bloque.id}
-      className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:py-8 animate-block-enter"
-    >
-      {/* Top Block Metadata + Quick Block Strip */}
+    <div className="space-y-6">
+      {/* Top Block Metadata + Quick 8-Block Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/12 px-3 py-1 font-mono text-xs font-bold text-emerald-300">
-            BLOQUE {String(bloque.id).padStart(2, '0')} / {String(BLOQUES.length).padStart(2, '0')}
+            MÓDULO 05 · BLOQUE {String(bloque.id).padStart(2, '0')} / {String(BLOQUES_GPON.length).padStart(2, '0')}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#1F2937] bg-[#111827] px-3 py-1 font-mono text-xs text-cyan-300">
-            <Clock className="h-3.5 w-3.5" />
-            {bloque.tiempo}
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#1F2937] bg-[#111827] px-3 py-1 font-mono text-xs text-slate-300">
-            Tramo {bloque.tramo}: {tramo?.nombre}
+            <Film className="h-3.5 w-3.5" />
+            {bloque.tramo}
           </span>
         </div>
 
-        {/* Mini block index selector */}
         <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
-          {BLOQUES.map((b) => {
+          {BLOQUES_GPON.map((b) => {
             const active = b.id === bloque.id;
             return (
               <button
                 key={b.id}
                 type="button"
-                onClick={() => onSelectBlock(b.id)}
+                onClick={() => onSelectBlock(b.slideId)}
                 title={`Bloque ${b.id}: ${b.titulo}`}
                 className={`h-7 min-w-7 rounded-md font-mono text-[11px] font-bold transition-all cursor-pointer ${
                   active
@@ -104,9 +87,9 @@ export default function BlockSlide({
         </div>
       </div>
 
-      {/* Main Technical Slide Card */}
+      {/* Main Technical Block Card */}
       <article className="rounded-2xl border border-[#1F2937] bg-[#111827]/95 p-5 shadow-xl sm:p-7">
-        {/* Title */}
+        {/* Title & Specs Summary */}
         <div className="border-b border-[#1F2937] pb-4">
           <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
             {bloque.titulo}
@@ -117,7 +100,12 @@ export default function BlockSlide({
           </p>
         </div>
 
-        {/* Interactive Diagram / Simulator / Checklist */}
+        {/* Integrated NOC HTML5 Video Player */}
+        <div className="mt-5">
+          <NocVideoPlayer video={bloque.video} />
+        </div>
+
+        {/* Interactive Lab / Animated SVG / Checklist */}
         <div className="mt-5">{renderComponenteVisual(bloque.componenteVisual)}</div>
 
         {/* Technical Specs Grid */}
@@ -153,49 +141,6 @@ export default function BlockSlide({
         abierto={guionAbierto}
         onToggle={onToggleGuion}
       />
-
-      {/* Presentation Navigation Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#1F2937] bg-[#111827]/90 p-4">
-        <button
-          type="button"
-          onClick={onPrev}
-          disabled={isFirst}
-          className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition-all ${
-            isFirst
-              ? 'cursor-not-allowed border-[#1F2937] bg-[#0B0F19]/40 text-slate-600'
-              : 'cursor-pointer border-[#374151] bg-[#0B0F19] text-slate-100 hover:border-cyan-500/60 hover:text-cyan-300'
-          }`}
-        >
-          <ChevronLeft className="h-4 w-4" />
-          <span>Anterior</span>
-          <kbd className="hidden rounded border border-[#374151] bg-[#111827] px-1.5 py-0.5 font-mono text-[10px] text-slate-400 sm:inline-block">
-            ←
-          </kbd>
-        </button>
-
-        <div className="text-center font-mono text-xs text-slate-400">
-          Bloque <strong className="text-white">{bloque.id}</strong> de {BLOQUES.length}
-          <span className="mx-2 text-slate-600">|</span>
-          <span className="text-cyan-400">{bloque.tiempo}</span>
-        </div>
-
-        <button
-          type="button"
-          onClick={onNext}
-          disabled={isLast}
-          className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition-all ${
-            isLast
-              ? 'cursor-not-allowed border-[#1F2937] bg-[#0B0F19]/40 text-slate-600'
-              : 'cursor-pointer border-emerald-500/60 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500 hover:text-[#0B0F19]'
-          }`}
-        >
-          <span>Siguiente</span>
-          <kbd className="hidden rounded border border-emerald-500/40 bg-[#0B0F19]/50 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300 sm:inline-block">
-            →
-          </kbd>
-          <ChevronRight className="h-4 w-4" />
-        </button>
-      </div>
-    </main>
+    </div>
   );
 }

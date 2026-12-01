@@ -1,69 +1,33 @@
-export const CURSO_META = {
-  titulo: 'Arquitectura y Diagnóstico de Redes GPON',
-  autoria: 'Capacitación Técnica GPON — Por Laureano Hernández',
-  instructor: 'Laureano Hernández',
-  subtitulo: 'De Core/BNG Huawei NE40E y OLT MA5800 hasta la acometida, presupuesto óptico y protocolo de intervención en campo.',
-  duracionTotal: '22 min',
-  totalBloques: 11,
-};
+import { VIDEOS_GPON } from './recursos';
 
-export const TRAMOS_RED = [
+/**
+ * Módulo 5 — Redes GPON: Funcionamiento y Transmisión (Huawei MA5800)
+ * 8 bloques alineados 1-a-1 con los 8 videos del curso + laboratorios interactivos + checklist final.
+ */
+export const BLOQUES_GPON = [
   {
     id: 1,
-    codigo: '01',
-    nombre: 'Core / NE40E',
-    sublabel: 'Capa 3 · BNG · Transporte',
-    bloques: [1, 10],
-    color: 'cyan',
-  },
-  {
-    id: 2,
-    codigo: '02',
-    nombre: 'OLT MA5800',
-    sublabel: 'Capa 2 · Placas · QinQ',
-    bloques: [2, 8],
-    color: 'emerald',
-  },
-  {
-    id: 3,
-    codigo: '03',
-    nombre: 'ODN / Splitters',
-    sublabel: 'Pasiva · WDM · TDMA · Conectores',
-    bloques: [3, 7, 9],
-    color: 'amber',
-  },
-  {
-    id: 4,
-    codigo: '04',
-    nombre: 'ONT / Diagnóstico',
-    sublabel: 'Acometida · dBm · Checklist',
-    bloques: [4, 5, 6, 11],
-    color: 'emerald',
-  },
-];
-
-export const BLOQUES = [
-  {
-    id: 1,
-    tiempo: '00:00 - 02:00',
-    titulo: 'Arquitectura de red: Del Core al Acceso (NE40E y MA5800)',
-    tramo: 1,
+    slideId: 'm5-b1',
+    etiquetaCorta: 'Bloque 1',
+    titulo: 'Origen del servicio: Del Router de Borde (NE40E) a la OLT (MA5800)',
+    tramo: 'Core / NE40E → OLT MA5800',
+    video: VIDEOS_GPON.bloque1,
     componenteVisual: 'topology',
     resumenSpecs:
-      'Core/MPLS → NE40E (BNG / Capa 3: PPPoE/IPoE, RADIUS, IP/CGNAT, QoS) → MA5800 (OLT / Capa 2: VLANs QinQ, acceso óptico).',
+      'Core/MPLS → Huawei NE40E (BNG / Capa 3: PPPoE/IPoE, RADIUS, IP/CGNAT, QoS) → Huawei MA5800 (OLT / Capa 2: VLANs QinQ, acceso óptico).',
     specs: [
       { etiqueta: 'Core / MPLS', valor: 'Enrutamiento troncal, salida a Internet y tránsito BGP/MPLS.' },
       {
         etiqueta: 'Huawei NE40E (BNG / L3)',
-        valor: 'Terminación de sesiones PPPoE/IPoE, autenticación contra RADIUS, asignación IP/CGNAT y políticas QoS.',
+        valor: 'Terminación de sesiones PPPoE/IPoE, autenticación RADIUS, asignación IP/CGNAT y QoS.',
       },
       {
         etiqueta: 'Huawei MA5800 (OLT / L2)',
-        valor: 'Agregación de capa 2, etiquetado VLANs QinQ y conversión eléctrico-óptica del árbol PON.',
+        valor: 'Agregación de capa 2, etiquetado VLANs QinQ y generación óptica hacia los árboles PON.',
       },
       {
-        etiqueta: 'Frontera de responsabilidad',
-        valor: 'La OLT domina el sincronismo óptico GPON; el BNG controla la conectividad IP y sesiones de usuario.',
+        etiqueta: 'Frontera operativa',
+        valor: 'La OLT controla el sincronismo óptico GPON; el BNG controla la sesión IP y navegación.',
       },
     ],
     pregunta:
@@ -71,9 +35,8 @@ export const BLOQUES = [
     respuesta:
       'La luz en el árbol PON sigue presente porque la genera el SFP de la OLT, pero el cliente pierde navegación e IP al caerse la salida hacia el BNG.',
     guion: [
-      'Arrancar ubicando los dos grandes dominios de la red FTTH: el plano de enrutamiento/suscriptor en el Huawei NE40E (BNG, Capa 3) y el plano de acceso óptico/conmutación en la Huawei MA5800 (OLT, Capa 2).',
-      'Recalcar que la OLT NO asigna IPs públicas ni autentica usuarios PPPoE contra RADIUS; su trabajo es concentrar los árboles PON, encapsular el tráfico en VLANs QinQ (S-VLAN + C-VLAN) y entregarlo por el Uplink al NE40E.',
-      'Usar el diagrama superior para señalar exactamente el tramo NE40E ↔ MA5800 antes de lanzar la pregunta de debate. Muchos técnicos asocian "sin internet" con "sin luz": este bloque rompe ese sesgo desde el minuto cero.',
+      'Reproducir el Bloque 1 para establecer la frontera entre el dominio IP/Capa 3 (Huawei NE40E) y el dominio de acceso óptico Capa 2 (Huawei MA5800).',
+      'Usar el botón "Simular caída enlace NE40E ↔ MA5800" en el diagrama SVG para demostrar en vivo por qué el LED PON sigue verde fijo aunque no haya salida a Internet.',
     ],
     comandosReferencia: [
       'MA5800> display board 0',
@@ -82,28 +45,30 @@ export const BLOQUES = [
   },
   {
     id: 2,
-    tiempo: '02:00 - 04:00',
+    slideId: 'm5-b2',
+    etiquetaCorta: 'Bloque 2',
     titulo: 'Interconexión en central: Placas, módulos SFP y patchcords',
-    tramo: 2,
+    tramo: 'OLT MA5800 (Central)',
+    video: VIDEOS_GPON.bloque2,
     componenteVisual: 'central-sfp',
     resumenSpecs:
       'Uplink (MPLA/MPLB, SFP+ 10GBASE-LR/ER, Eth-Trunk LACP, patchcord dúplex LC/UPC azul). Acceso PON (GPHF/GPSF, SFP GPON Class B+/C+, patchcord símplex SC/UPC azul a SC/APC verde).',
     specs: [
       {
-        etiqueta: 'Placa Control/Uplink (MPLA/MPLB)',
-        valor: 'Módulos SFP+ 10GBASE-LR/ER en agregación Eth-Trunk LACP con patchcord dúplex LC/UPC (azul, 2 hilos).',
+        etiqueta: 'Placas Control/Uplink (MPLA/MPLB)',
+        valor: 'SFP+ 10GBASE-LR/ER en Eth-Trunk LACP con patchcord dúplex LC/UPC azul (2 hilos: Tx y Rx).',
       },
       {
-        etiqueta: 'Placas de Servicio PON (GPHF/GPSF)',
-        valor: '16 puertos GPON con transceivers SFP GPON Class B+ / C+ operando en un único hilo de fibra.',
+        etiqueta: 'Placas PON (GPHF/GPSF)',
+        valor: 'Puertos GPON con módulos SFP Class B+ / C+ que integran diplexor WDM bidireccional.',
       },
       {
         etiqueta: 'Patchcord OLT → ODF',
-        valor: 'Símplex híbrido SC/UPC (azul) en el módulo SFP PON hacia SC/APC (verde) en el panel ODF de planta externa.',
+        valor: 'Símplex híbrido SC/UPC (azul, lado SFP) hacia SC/APC (verde, lado panel ODF/ROM).',
       },
       {
-        etiqueta: 'Regla de central',
-        valor: 'Nunca forzar un conector SC/APC verde dentro de un SFP GPON diseñado para pulido SC/UPC azul.',
+        etiqueta: 'Cuidado en sala',
+        valor: 'Respetar siempre el pulido del módulo SFP; nunca forzar conectores SC/APC verdes en puertos UPC.',
       },
     ],
     pregunta:
@@ -111,9 +76,8 @@ export const BLOQUES = [
     respuesta:
       'El Uplink trabaja con enlace Ethernet dúplex (2 hilos: Tx/Rx), mientras que el puerto PON trabaja en símplex bidireccional (1 solo hilo por donde viajan bajada y subida).',
     guion: [
-      'Mostrar físicamente la diferencia entre el chasis de la MA5800: las placas centrales de control/conmutación (MPLA/MPLB) concentran los Uplinks 10GE/40GE hacia el NE40E usando Eth-Trunk con LACP para redundancia y capacidad.',
-      'En el Uplink usamos SFP+ 10GBASE-LR (10 km) o ER (40 km) con patchcords dúplex LC/UPC azules: un pelo transmite (Tx) y el otro recibe (Rx).',
-      'En las placas de servicio GPHF o GPSF usamos SFP GPON (B+ o C+) que integran un diplexor WDM interno: entran y salen dos longitudes de onda por un solo hilo con patchcord símplex SC/UPC (lado SFP) a SC/APC (lado ODF).',
+      'Contrastar la arquitectura del chasis MA5800: placas de control/uplink (MPLA/MPLB) versus placas de servicio GPON (GPHF/GPSF).',
+      'Relacionar el patchcord híbrido SC/UPC → SC/APC con los puntos de ODF/ROM vistos en el Módulo 4 (ADEFO).',
     ],
     comandosReferencia: [
       'MA5800> display interface eth-trunk 1',
@@ -122,28 +86,30 @@ export const BLOQUES = [
   },
   {
     id: 3,
-    tiempo: '04:00 - 06:00',
+    slideId: 'm5-b3',
+    etiquetaCorta: 'Bloque 3',
     titulo: 'Red de Distribución Óptica (ODN): Longitudes de onda y splitters',
-    tramo: 3,
+    tramo: 'ODN / Splitters Pasivos',
+    video: VIDEOS_GPON.bloque3,
     componenteVisual: 'odn-wdm',
     resumenSpecs:
-      'Red 100% pasiva (G.652D/G.657A). Multiplexación WDM: Downstream 1490 nm / Upstream 1310 nm. Atenuación por división: 1:8 (~10.5 dB) / 1:64 (~20.5 dB).',
+      'Red 100% pasiva (G.652D/G.657A). Multiplexación WDM: Downstream 1490 nm / Upstream 1310 nm. Atenuación por división: 1:8 (~10.5 dB) / 1:16 (~13.5 dB) / 1:32 (~17 dB) / 1:64 (~20.5 dB).',
     specs: [
       {
-        etiqueta: 'Medio físico (100% Pasivo)',
-        valor: 'Fibra monomodo ITU-T G.652D (troncal/distribución) y G.657A (baja sensibilidad a curvatura en drop). Sin energía en calle.',
+        etiqueta: 'ODN 100% Pasiva',
+        valor: 'Fibra monomodo G.652D (troncal/distribución) y G.657A (drop). Sin energía eléctrica en planta externa.',
       },
       {
         etiqueta: 'Multiplexación WDM',
-        valor: 'Downstream (OLT → ONT) en 1490 nm (2.488 Gbps) y Upstream (ONT → OLT) en 1310 nm (1.244 Gbps) sobre el mismo hilo.',
+        valor: 'Downstream 1490 nm (2.488 Gbps) y Upstream 1310 nm (1.244 Gbps) simultáneos en el mismo núcleo.',
       },
       {
         etiqueta: 'Atenuación de Splitters PLC',
-        valor: '1:8 ≈ 10.5 dB · 1:16 ≈ 13.5 dB · 1:32 ≈ 17.0 dB · 1:64 (cascada 1:8 + 1:8) ≈ 20.5 a 21 dB.',
+        valor: '1:8 (~10.5 dB) · 1:16 (~13.5 dB) · 1:32 (~17.0 dB) · 1:64 en cascada (~20.5 dB).',
       },
       {
-        etiqueta: 'Impacto en diseño',
-        valor: 'Cada salto de potencia (duplicar salidas) cuesta ~3.2 a 3.5 dB reales considerando pérdida por inserción y uniformidad.',
+        etiqueta: 'Margen disponible',
+        valor: 'Al no existir amplificación eléctrica, cada división consume presupuesto óptico de manera irreversible.',
       },
     ],
     pregunta:
@@ -151,79 +117,79 @@ export const BLOQUES = [
     respuesta:
       'Al ser elementos pasivos sin amplificación eléctrica, cada división reparte y atenúa la potencia óptica; sumar divisiones reduce el margen disponible del presupuesto de potencia.',
     guion: [
-      'Enfatizar la gran ventaja y restricción de GPON: la ODN entre la central y el cliente no tiene ningún equipo activo ni alimentación eléctrica. Todo se sostiene con la potencia óptica que entrega el láser del SFP.',
-      'Explicar WDM sin rodeos: 1490 nm baja y 1310 nm sube simultáneamente por el mismo núcleo de 9 micrones sin interferirse entre sí gracias a filtros ópticos internos.',
-      'Resaltar el salto logarítmico en dB: un splitter 1:64 consume ~20.5 dB por sí solo. Si partimos de un Class B+ (presupuesto máximo 28 dB), apenas nos quedan ~7.5 dB para toda la fibra, fusiones, conectores y margen de envejecimiento.',
+      'Acompañar el video remarcando las dos longitudes de onda GPON (1490 nm bajada / 1310 nm subida) sobre un solo hilo.',
+      'Anticipar que en el Bloque 5 vamos a calcular en vivo cómo impacta pasar de 1:8 a 1:64 sobre el nivel recibido en dBm.',
     ],
     comandosReferencia: [
-      'ITU-T G.984.2 — GPON Physical Media Dependent (PMD)',
-      'DS: 1490 nm (2.488 Gbps) | US: 1310 nm (1.244 Gbps)',
+      'ITU-T G.984.2 — Downstream 1490 nm (2.488G) | Upstream 1310 nm (1.244G)',
     ],
   },
   {
     id: 4,
-    tiempo: '06:00 - 08:00',
-    titulo: 'Tramo final: Acometida y operación de la ONT',
-    tramo: 4,
+    slideId: 'm5-b4',
+    etiquetaCorta: 'Bloque 4',
+    titulo: 'Tramo final: Acometida, operación de la ONT y capa lógica',
+    tramo: 'ONT / Domicilio',
+    video: VIDEOS_GPON.bloque4,
     componenteVisual: 'ont-provisioning',
     resumenSpecs:
-      'NAP (SC/APC) → Cable Drop → Roseta SC/APC → ONT. Etapas: 1) Detección portadora 1490 nm y sincronismo, 2) Autenticación por Serial Number (SN) / PLOAM y descarga de ont-lineprofile y ont-srvprofile vía OMCI.',
+      'NAP (SC/APC) → Cable Drop → Roseta SC/APC → ONT. Etapas: 1) Portadora 1490 nm y sincronismo, 2) Registro SN/PLOAM y perfiles OMCI (ont-lineprofile / ont-srvprofile), 3) Service-Port QinQ → NE40E.',
     specs: [
       {
         etiqueta: 'Cadena física final',
-        valor: 'Caja NAP (puerto SC/APC) → Cable Drop G.657A → Roseta óptica SC/APC → Patchcord SC/APC → ONT.',
+        valor: 'Caja NAP (SC/APC) → Cable Drop G.657A → Roseta óptica SC/APC → Patchcord → ONT.',
       },
       {
         etiqueta: 'Etapa 1 — Sincronismo físico',
-        valor: 'La ONT detecta la portadora óptica 1490 nm, ajusta fase/reloj y entra en proceso de Ranging (medición de distancia).',
+        valor: 'La ONT detecta 1490 nm, sincroniza reloj y ejecuta Ranging con la MA5800.',
       },
       {
-        etiqueta: 'Etapa 2 — Autenticación GPON',
-        valor: 'Registro en la OLT mediante Serial Number (SN) o contraseña PLOAM (estado O5 — Operation State).',
+        etiqueta: 'Etapa 2 — Registro SN y OMCI',
+        valor: 'Autenticación por Serial Number (SN) / PLOAM (estado O5) y descarga de ont-lineprofile y ont-srvprofile.',
       },
       {
-        etiqueta: 'Etapa 3 — Gestión OMCI',
-        valor: 'La OLT inyecta ont-lineprofile (T-CONT, GEM, DBA) y ont-srvprofile (puertos Ethernet, VLAN, WiFi/VoIP) vía OMCI.',
+        etiqueta: 'Etapa 3 — Service-Port y BNG',
+        valor: 'Mapeo GEM/T-CONT → Service-Port (VLAN QinQ) → sesión PPPoE/IPoE autenticada en NE40E.',
       },
     ],
     pregunta:
       'Cuando enchufamos una ONT nueva en la casa del cliente, ¿qué necesita para quedar operativa además de recibir buena luz?',
     respuesta:
-      'Que la OLT la reconozca/autentique (por Serial Number o contraseña) y le asigne su configuración de servicio.',
+      'Que la OLT la reconozca/autentique (por Serial Number o contraseña) y le asigne su configuración de servicio (perfiles OMCI, service-port y sesión en BNG).',
     guion: [
-      'Recorrer el tramo exacto desde la caja NAP en poste/fachada hasta el escritorio del cliente: conector SC/APC en NAP, tendido de cable drop respetando herrajes de retención, roseta óptica y patchcord hacia la ONT.',
-      'Separar claramente "tener señal óptica" de "estar aprovisionada": el LED PON parpadeando suele indicar que detectó 1490 nm pero aún no completó registro SN/PLOAM en la MA5800.',
-      'Explicar el rol de OMCI (ONT Management and Control Interface): es el canal de control por donde la OLT programa los perfiles `ont-lineprofile` y `ont-srvprofile` en la ONT sin tocar su interfaz web local.',
+      'Separar en el domicilio "tener buena señal óptica" de "tener aprovisionamiento lógico completo": luz verde fija + -18 dBm sin internet implica revisar service-port, VLAN QinQ y sesión en el NE40E.',
     ],
     comandosReferencia: [
       'MA5800(config-if-gpon-0/1)> display ont autofind all',
-      'MA5800(config-if-gpon-0/1)> ont add 0 sn-auth 48575443XXXX omci ont-lineprofile-id 10 ont-srvprofile-id 10',
+      'MA5800> display service-port port 0/1/0 ont 12',
     ],
   },
   {
     id: 5,
-    tiempo: '08:00 - 10:00',
+    slideId: 'm5-b5',
+    etiquetaCorta: 'Bloque 5',
     titulo: 'Presupuesto óptico y lectura de niveles en dBm',
-    tramo: 4,
+    tramo: 'Laboratorio Power Meter (dBm)',
+    video: VIDEOS_GPON.bloque5,
     componenteVisual: 'optical-simulator',
     resumenSpecs:
-      'Class B+ (28 dB max) / Class C+ (32 dB max). Rx ONT: Saturación > -8 dBm | Óptimo -15 a -24 dBm | Alerta -25 a -27 dBm | Crítico < -28 dBm.',
+      'Class B+ (Tx +3 dBm · 28 dB max) / Class C+ (Tx +5 dBm · 32 dB max). Rx ONT: Saturación > -8 dBm | Óptimo -15 a -24 dBm | Alerta -25 a -27 dBm | Crítico/LOS < -27 dBm.',
     specs: [
       {
-        etiqueta: 'SFP GPON Class B+',
-        valor: 'Tx OLT: +1.5 a +5 dBm (típico +3 dBm) · Sensibilidad Rx OLT: -28 dBm · Presupuesto máximo: 28 dB.',
-      },
-      {
-        etiqueta: 'SFP GPON Class C+',
-        valor: 'Tx OLT: +3 a +7 dBm (típico +5 dBm) · Sensibilidad Rx OLT: -32 dBm · Presupuesto máximo: 32 dB.',
+        etiqueta: 'SFP Class B+ vs Class C+',
+        valor: 'Class B+: presupuesto 28 dB (Tx típico +3 dBm). Class C+: presupuesto 32 dB (Tx típico +5 dBm).',
       },
       {
         etiqueta: 'Umbrales Rx en ONT',
-        valor: 'Saturación: > -8 dBm · Óptimo: -15 a -24 dBm · Alerta: -25 a -27 dBm · Crítico / LOS: < -28 dBm.',
+        valor: 'Saturación > -8 dBm · Óptimo -15 a -24 dBm · Alerta -25 a -27 dBm · Crítico / LOS < -27 dBm.',
       },
       {
-        etiqueta: 'Pérdidas típicas ODN',
-        valor: 'Fibra 1310/1490 nm ≈ 0.35 dB/km · Conector acoplado ≈ 0.5 dB · Empalme por fusión ≈ 0.1 dB.',
+        etiqueta: 'Atenuaciones de cálculo',
+        valor: 'Fibra: 0.35 dB/km · Conector acoplado: 0.5 dB · Empalme por fusión: 0.1 dB.',
+      },
+      {
+        etiqueta: 'Separación física vs lógica',
+        valor: 'Medir siempre con Power Meter antes de cambiar ONT o escalar un reclamo al NOC.',
       },
     ],
     pregunta:
@@ -231,9 +197,7 @@ export const BLOQUES = [
     respuesta:
       'Está operando al borde de la sensibilidad del receptor; cualquier mínima variación térmica, movimiento de cable o suciedad lo va a dejar fuera de servicio.',
     guion: [
-      'Aclarar siempre la diferencia de unidades: dBm es potencia absoluta referida a 1 mW (se mide con Power Meter), mientras que dB es atenuación o ganancia relativa (lo que resta un splitter, un empalme o un kilómetro de fibra).',
-      'Usar el Simulador de Presupuesto Óptico en vivo con la audiencia: probar primero un escenario estándar (Class B+, splitter 1:32, 4 km) y luego forzar un 1:64 a 16 km para ver caer la aguja a zona ámbar/roja, y mostrar cómo cambiar a Class C+ recupera 2 dB (y 4 dB de presupuesto total).',
-      'Subrayar el peligro silencioso de dejar instalaciones en -28/-29 dBm: genera errores FEC/BIP, microcortes en horas pico o noches frías y reclamos reincidentes garantizados.',
+      'Después del video, operar el Simulador de Presupuesto Óptico en vivo con los técnicos: probar "Típico 1:32", "Cascada 1:64 límite" y "Saturación OLT", y comparar el cambio de Class B+ a Class C+.',
     ],
     comandosReferencia: [
       'MA5800(config-if-gpon-0/1)> display ont optical-info 0 12',
@@ -242,68 +206,30 @@ export const BLOQUES = [
   },
   {
     id: 6,
-    tiempo: '10:00 - 12:00',
-    titulo: 'Metodología de diagnóstico: Separar capa física de capa lógica',
-    tramo: 4,
-    componenteVisual: 'diagnostic-branches',
-    resumenSpecs:
-      'Rama Física (LOS rojo / dBm fuera de rango → patchcord, roseta, drop, NAP, troncal, SFP). Rama Lógica (PON verde fijo / dBm OK → service-port, VLAN, perfil, BNG).',
-    specs: [
-      {
-        etiqueta: 'Rama Física (Capa 1)',
-        valor: 'LED LOS rojo o potencia fuera de rango → revisar patchcord, roseta, acometida drop, puerto NAP, cable troncal o SFP.',
-      },
-      {
-        etiqueta: 'Rama Lógica (Capas 2 y 3)',
-        valor: 'LED PON verde fijo y dBm en rango óptimo → auditar service-port, VLAN QinQ, perfil de velocidad y sesión en BNG NE40E.',
-      },
-      {
-        etiqueta: 'Principio de acotamiento',
-        valor: 'Nunca cambiar equipamiento a ciegas: primero clasificar si afecta a 1 cliente, 1 caja NAP completa o todo el puerto PON.',
-      },
-      {
-        etiqueta: 'Telemetría cruzada',
-        valor: 'Contrastar la medición del Power Meter en campo con el comando display ont optical-info y el estado de vecinos en la misma NAP.',
-      },
-    ],
-    pregunta:
-      'Entra un reclamo de un solo cliente sin servicio en una caja NAP donde otros 7 vecinos funcionan perfecto. ¿Por dónde arrancan a revisar y qué descartan de entrada?',
-    respuesta:
-      'Se descarta el puerto PON de la OLT y el cable troncal hasta esa NAP; el foco está en la boca puntual del splitter, la acometida, la roseta/conector o la ONT del cliente.',
-    guion: [
-      'Este es el bloque que más tiempo ahorra en la operación diaria: dividir el árbol de fallas en dos mundos completamente distintos según el estado óptico real.',
-      'Si el LED LOS está encendido o el Power Meter marca -31 dBm, el NOC no va a resolver nada reiniciando sesiones PPPoE. A la inversa, si la luz está fija en -19 dBm y PON estable, cambiar el cable drop es perder dos horas.',
-      'Destacar la potencia del diagnóstico por descarte en el escenario de la pregunta: si 7 vecinos en el mismo splitter 1:8 están online, toda la troncal y el puerto GPHF están validados al instante.',
-    ],
-    comandosReferencia: [
-      'MA5800(config-if-gpon-0/1)> display ont info 0 all',
-      'MA5800> display ont failed-info 0/1/0',
-    ],
-  },
-  {
-    id: 7,
-    tiempo: '12:00 - 14:00',
-    titulo: 'Acceso al medio en GPON: Broadcast, AES-128 y TDMA',
-    tramo: 3,
+    slideId: 'm5-b6',
+    etiquetaCorta: 'Bloque 6',
+    titulo: 'Acceso al medio en GPON: Broadcast, AES-128 y TDMA (Rogue ONT)',
+    tramo: 'ODN · TDMA & Rogue ONT',
+    video: VIDEOS_GPON.bloque6,
     componenteVisual: 'tdma-rogue',
     resumenSpecs:
-      'Bajada 1490 nm en Broadcast encriptado con AES-128 (filtrado por GEM Port). Subida 1310 nm por TDMA (ventanas de tiempo asignadas por la OLT). Falla crítica: Rogue ONT.',
+      'Bajada 1490 nm en Broadcast cifrado con AES-128 (filtrado por GEM Port). Subida 1310 nm por TDMA (ventanas asignadas por la OLT). Falla crítica: Rogue ONT.',
     specs: [
       {
         etiqueta: 'Downstream 1490 nm (Broadcast)',
-        valor: 'La OLT emite un único flujo hacia todas las ONTs del splitter; cada ONT filtra su GEM Port y descifra con su clave AES-128.',
+        valor: 'Todas las ONTs del splitter reciben el haz; cada una filtra su GEM Port y descifra su tráfico con AES-128.',
       },
       {
         etiqueta: 'Upstream 1310 nm (TDMA)',
-        valor: 'Acceso múltiple por división de tiempo: la OLT asigna ventanas estrictas (BWmap / DBA) para evitar colisiones ópticas.',
-      },
-      {
-        etiqueta: 'Láser en modo ráfaga (Burst Mode)',
-        valor: 'La ONT solo enciende su transmisor láser de 1310 nm durante los microsegundos exactos autorizados por la OLT.',
+        valor: 'La OLT asigna micro-ventanas de tiempo estrictas para que solo una ONT dispare su láser por vez.',
       },
       {
         etiqueta: 'Falla crítica: Rogue ONT',
-        valor: 'Una ONT con falla de hardware/láser que transmite en continuo sobre 1310 nm ciega al receptor de la OLT para todo el árbol.',
+        valor: 'Una ONT defectuosa que transmite en modo continuo (CW) sobre 1310 nm pisa a todo el árbol PON.',
+      },
+      {
+        etiqueta: 'Síntoma en NOC y campo',
+        valor: 'Caída o degradación simultánea de múltiples vecinos del mismo puerto PON con buena señal en 1490 nm.',
       },
     ],
     pregunta:
@@ -311,9 +237,7 @@ export const BLOQUES = [
     respuesta:
       'Esa ONT ("rogue ONT") pisa las ráfagas de subida de todos los demás vecinos del mismo puerto PON y tumba o degrada a todo el árbol.',
     guion: [
-      'Explicar la asimetría fundamental del medio compartido: en bajada (1490 nm) la luz llega físicamente a todos los domicilios por igual; la privacidad se garantiza con cifrado AES-128 por ONT y filtrado de GEM Port.',
-      'En subida (1310 nm) el desafío es físico: si dos ONTs disparan luz al mismo tiempo, las ráfagas se superponen en el splitter y la OLT recibe ruido ininteligible.',
-      'Activar el switch "Simular Rogue ONT" DESPUÉS del debate para que el equipo visualice cómo un único transmisor trabado en emisión continua satura el upstream y provoca caída masiva (LOSi/LOFi) de vecinos que tienen excelente potencia en 1490 nm.',
+      'Mantener el switch "Simular Rogue ONT" apagado durante la pregunta; activarlo al revelar el punto clave para visualizar la colisión del láser rojo continuo sobre T1, T2 y T3.',
     ],
     comandosReferencia: [
       'MA5800(config-if-gpon-0/1)> display port rogue-ont-detect 0',
@@ -321,69 +245,31 @@ export const BLOQUES = [
     ],
   },
   {
-    id: 8,
-    tiempo: '14:00 - 16:00',
-    titulo: 'Capa lógica: Service-Port, VLANs QinQ y autenticación en BNG',
-    tramo: 2,
-    componenteVisual: 'logical-stack',
-    resumenSpecs:
-      'Puerto LAN/WiFi → GEM Port / T-CONT (DBA) → Service-Port (C-VLAN + S-VLAN QinQ) → Uplink MA5800 → Sesión PPPoE/IPoE en NE40E (RADIUS).',
-    specs: [
-      {
-        etiqueta: 'Encapsulación GPON',
-        valor: 'El tráfico del cliente (LAN/WiFi) se mapea a un GEM Port y se transporta dentro de un T-CONT regulado por perfil DBA.',
-      },
-      {
-        etiqueta: 'Service-Port y QinQ (802.1ad)',
-        valor: 'La OLT vincula el GEM Port a un service-port aplicando doble etiquetado: C-VLAN (servicio/cliente) dentro de S-VLAN (OLT/zona).',
-      },
-      {
-        etiqueta: 'Conmutación hacia Uplink',
-        valor: 'La MA5800 entrega las tramas QinQ por el Eth-Trunk hacia la subinterfaz correspondiente del Huawei NE40E.',
-      },
-      {
-        etiqueta: 'Autenticación BNG + RADIUS',
-        valor: 'El NE40E valida credenciales PPPoE o circuito Option-82 en IPoE contra RADIUS, entrega IP y aplica el perfil de ancho de banda.',
-      },
-    ],
-    pregunta:
-      'Llegan a un reclamo, la luz PON en la ONT está fija en verde y la potencia medida es -18 dBm, pero no hay internet. ¿Qué le piden verificar al NOC o qué revisan en la configuración?',
-    respuesta:
-      'Estado de aprovisionamiento de la ONT, VLAN asignada en el service-port, perfil de velocidad y sesión PPPoE/IPoE en el router de borde.',
-    guion: [
-      'Seguir el viaje lógico de un paquete desde el router/ONT hasta el BNG: LAN/WiFi → GEM Port → T-CONT → Service-Port → S-VLAN/C-VLAN → Eth-Trunk → NE40E.',
-      'Explicar por qué en campo es clave hablar el mismo idioma que el NOC: cuando la potencia es -18 dBm y el LED PON está fijo, la capa óptica ya está validada. Hay que pedir verificación de `display service-port`, aprendizaje de MAC en la OLT y logs de autenticación en RADIUS/NE40E.',
-      'Mencionar errores clásicos: service-port faltante o en estado down, VLAN de servicio incorrecta, cuenta suspendida/bloqueada en RADIUS o falta de sincronía entre el perfil DBA y el plan comercial.',
-    ],
-    comandosReferencia: [
-      'MA5800> display service-port port 0/1/0 ont 12',
-      'NE40E> display access-user username cliente@isp.net',
-    ],
-  },
-  {
-    id: 9,
-    tiempo: '16:00 - 18:00',
-    titulo: 'Buenas prácticas físicas: Conectores, limpieza y radios de curvatura',
-    tramo: 3,
+    id: 7,
+    slideId: 'm5-b7',
+    etiquetaCorta: 'Bloque 7',
+    titulo: 'Limpieza, conectores SC/APC vs SC/UPC y radios de curvatura',
+    tramo: 'Buenas Prácticas Físicas',
+    video: VIDEOS_GPON.bloque7,
     componenteVisual: 'apc-upc',
     resumenSpecs:
-      'Núcleo monomodo: 9 micrones. Regla: Inspeccionar → Limpiar (One-Click) → Conectar. Prohibido mezclar SC/APC (8°) con SC/UPC (0°). Cuidar macrocurvaturas (críticas en 1490 nm).',
+      'Núcleo monomodo: 9 μm. Protocolo: Inspeccionar → Limpiar (One-Click) → Conectar. Prohibido mezclar SC/APC (verde, 8°) con SC/UPC (azul, 0°). Cuidar macrocurvaturas (críticas en 1490 nm).',
     specs: [
       {
-        etiqueta: 'Escala real del núcleo',
-        valor: 'El núcleo monomodo mide apenas 9 μm (un cabello humano mide ~70 μm). Una mota de polvo o grasa cutánea bloquea el haz.',
+        etiqueta: 'Núcleo de 9 micrones',
+        valor: 'Una mota de polvo o huella digital obstruye completamente el paso del haz óptico.',
       },
       {
-        etiqueta: 'Protocolo de conexión',
-        valor: 'Inspeccionar → Limpiar en seco con lápiz One-Click / cassette → Conectar. Nunca limpiar con ropa ni soplar.',
+        etiqueta: 'Regla de oro',
+        valor: 'Inspeccionar → Limpiar en seco con lápiz One-Click → Conectar. Nunca soplar ni limpiar con ropa.',
       },
       {
-        etiqueta: 'Incompatibilidad APC vs UPC',
-        valor: 'SC/APC (verde, pulido angular 8°, RL > 60 dB) vs SC/UPC (azul, pulido plano 0°, RL > 50 dB). Prohibido mezclarlos.',
+        etiqueta: 'SC/APC (8°) vs SC/UPC (0°)',
+        valor: 'SC/APC verde desvía reflexiones al revestimiento (ORL ≥ 60 dB). Mezclarlo con azul (0°) crea air gap y daña férulas.',
       },
       {
-        etiqueta: 'Radios de curvatura',
-        valor: 'Las macrocurvaturas provocan fuga de luz mucho más severa en 1490 nm (bajada) que en 1310 nm: el enlace cae por atenuación asimétrica.',
+        etiqueta: 'Macrocurvaturas',
+        valor: 'Un doblez cerrado en roseta o drop atenúa drásticamente en 1490 nm provocando cortes o LOS.',
       },
     ],
     pregunta:
@@ -391,9 +277,7 @@ export const BLOQUES = [
     respuesta:
       'El pulido en ángulo de 8° vs. pulido plano deja un espacio de aire que genera alta atenuación, reflexiones que dañan el enlace y hasta deformación física en las férulas.',
     guion: [
-      'Usar el corte lateral interactivo para comparar primero un acople SC/APC ↔ SC/APC (la luz reflejada en el empalme de 8° rebota hacia el revestimiento y no vuelve al láser) frente a SC/UPC ↔ SC/UPC.',
-      'Luego activar la vista de "Mezcla SC/APC + SC/UPC": mostrar el triángulo de aire (air gap) que queda entre la férula inclinada a 8° y la plana de 0°, causando pérdidas inmediatas de 4 a 6+ dB, altísima reflexión hacia el SFP y aplastamiento del borde cerámico.',
-      'Reforzar el dato de macrocurvaturas: una grampa mal clavada o un doblez cerrado en la roseta puede atenuar 0.5 dB en 1310 nm pero más de 5 dB en 1490 nm.',
+      'Alternar en el diagrama SVG entre la comparativa limpia (8° vs 0°) y el botón "Simular Mezcla APC + UPC" para evidenciar el triángulo de aire y la reflexión de retorno hacia el SFP.',
     ],
     comandosReferencia: [
       'SC/APC (Verde): Angled Physical Contact 8° | ORL ≥ 60 dB',
@@ -401,83 +285,44 @@ export const BLOQUES = [
     ],
   },
   {
-    id: 10,
-    tiempo: '18:00 - 20:00',
-    titulo: 'Integración con Transporte: De la OLT a la red DWDM/OTN',
-    tramo: 1,
-    componenteVisual: 'dwdm-transport',
+    id: 8,
+    slideId: 'm5-b8',
+    etiquetaCorta: 'Bloque 8',
+    titulo: 'Integración Troncal DWDM → Borde → OLT → ONT y Checklist Operativo',
+    tramo: 'Transporte DWDM · Cierre del Curso',
+    video: VIDEOS_GPON.bloque8,
+    componenteVisual: 'dwdm-and-checklist',
     resumenSpecs:
-      'MA5800 (Nodo Remoto) → Transponder DWDM (Ciena 6500 / Huawei OSN 9800) → Fibra interurbana → NE40E (Central).',
+      'MA5800 (Nodo Remoto) → Transponder DWDM (Ciena 6500 / Huawei OSN 9800) → Fibra interurbana → NE40E (Central) + Protocolo obligatorio de 4 pasos en campo.',
     specs: [
       {
-        etiqueta: 'OLT en Nodo Remoto',
-        valor: 'La MA5800 distribuida en localidad o subcentral agrega localmente los árboles GPON y entrega Uplinks de 10G/100G.',
+        etiqueta: 'Transporte DWDM / OTN',
+        valor: 'Ciena 6500 y Huawei OSN 9800 transportan los Uplinks 10G/100G de OLTs remotas sobre fibra interurbana.',
       },
       {
-        etiqueta: 'Capa de Transporte DWDM/OTN',
-        valor: 'Equipos como Ciena 6500 o Huawei OSN 9800 multiplexan decenas de longitudes de onda (lambdas) sobre un mismo par interurbano.',
+        etiqueta: 'Aislamiento de fallas masivas',
+        valor: 'Si varias OLTs pierden salida pero las ONTs conservan luz PON verde, la falla está en Uplink, BNG o DWDM.',
       },
       {
-        etiqueta: 'Fibra interurbana + Amplificación',
-        valor: 'Enlaces de larga distancia (decenas o cientos de km) protegidos por anillos/caminos redundantes hacia el Core central.',
+        etiqueta: 'Rama Física vs Rama Lógica',
+        valor: 'LOS rojo / dBm mal → planta externa y limpieza. PON verde / dBm OK → service-port, VLAN y sesión NE40E.',
       },
       {
-        etiqueta: 'Diagnóstico de fallas masivas',
-        valor: 'Si caen múltiples OLTs simultáneamente pero sus árboles GPON mantienen portadora óptica, el evento es de Transporte/Uplink.',
+        etiqueta: 'Cierre operativo estandarizado',
+        valor: 'Completar el Checklist de 4 pasos antes de sustituir ONTs o recablear acometidas.',
       },
     ],
     pregunta:
-      'Si varios nodos o varias OLTs de una misma zona pierden salida al mismo tiempo, pero todos los árboles PON siguen con luz verde en las ONTs, ¿en qué capa de la red está el corte?',
+      'Si varios nodos o varias OLTs de una misma zona pierden salida al mismo tiempo, pero todos los árboles PON siguen con luz verde en las ONTs, ¿en qué capa de la red está el corte? Y en un reclamo puntual, ¿qué 3 chequeos obligatorios hacés antes de cambiar una ONT?',
     respuesta:
-      'En el enlace de Uplink, el router de borde/agregación o la red de transporte troncal (DWDM/fibra interurbana) que une los nodos.',
+      'En fallas zonales con luz PON verde, el corte está en el Uplink, router de borde o transporte troncal (DWDM/fibra interurbana). En campo, antes de cambiar una ONT: (1) inspección visual y limpieza, (2) medición objetiva en dBm y (3) validación lógica con NOC.',
     guion: [
-      'Ampliar la mirada más allá de la central única: en redes reales de ISP/Telco, muchas MA5800 están desplegadas en nodos remotos a decenas de kilómetros del NE40E.',
-      'Allí entra el transporte óptico DWDM/OTN (por ejemplo Ciena 6500 o Huawei OSN 9800), que transporta los lambdas de 10G/100G de múltiples OLTs por una misma fibra troncal interurbana.',
-      'Conectar este cierre con el Bloque 1: un corte de fibra interurbana o falla en un transponder DWDM deja a miles de clientes sin navegación, pero los LEDs PON locales en las casas siguen en verde fijo porque la MA5800 local sigue alimentada y transmitiendo.',
+      'Cerrar integrando todo lo visto en los 5 módulos: los equipos DWDM (Ciena 6500 / OSN 9800) y routers NE40E del Módulo 2, las asignaciones del Módulo 4 y el diagnóstico GPON del Módulo 5.',
+      'Recorrer y tildar en vivo los 4 pasos del Checklist Operativo junto al equipo como protocolo oficial de trabajo.',
     ],
     comandosReferencia: [
       'Ciena 6500 / Huawei OSN 9800 — Capa OTN / Lambda DWDM',
-      'NE40E> display bgp peer | display interface 100GE',
-    ],
-  },
-  {
-    id: 11,
-    tiempo: '20:00 - 22:00',
-    titulo: 'Protocolo de intervención: Checklist operativo del técnico',
-    tramo: 4,
-    componenteVisual: 'field-checklist',
-    resumenSpecs:
-      '1) Inspección visual, radios y limpieza de conectores. 2) Medición objetiva de potencia en dBm. 3) Acotamiento de alcance (1 cliente vs. NAP vs. OLT). 4) Validación lógica con NOC (service-port / sesión NE40E).',
-    specs: [
-      {
-        etiqueta: 'Paso 1 — Física y limpieza',
-        valor: 'Inspección visual de conectores, verificación de radios de curvatura en roseta/drop y limpieza con One-Click antes de reconectar.',
-      },
-      {
-        etiqueta: 'Paso 2 — Medición objetiva',
-        valor: 'Lectura real con Optical Power Meter en 1490 nm (roseta y NAP si aplica), registrando el valor exacto en dBm.',
-      },
-      {
-        etiqueta: 'Paso 3 — Acotamiento de alcance',
-        valor: 'Determinar si la falla es puntual (1 cliente), de distribución (toda la NAP) o troncal/puerto (múltiples NAPs / OLT).',
-      },
-      {
-        etiqueta: 'Paso 4 — Validación con NOC',
-        valor: 'Con capa física confirmada en rango, escalar o validar con NOC el service-port en MA5800 y la sesión PPPoE/IPoE en NE40E.',
-      },
-    ],
-    pregunta:
-      'Antes de cambiar una ONT o pedir recablear una acometida en campo, ¿cuáles son los 3 chequeos obligatorios en orden?',
-    respuesta:
-      '(1) Inspección visual/limpieza de conectores y patchcords, (2) medición de potencia óptica en dBm, y (3) validación lógica de estado/aprovisionamiento con soporte/NOC.',
-    guion: [
-      'Cerrar la capacitación bajando toda la arquitectura a un protocolo repetible en cada visita técnica.',
-      'Recorrer en vivo el Checklist Operativo interactivo tildando cada paso con los participantes, haciendo foco en que el orden NO es arbitrario: medir antes de limpiar da lecturas falsas, y escalar al NOC sin el valor en dBm frena el diagnóstico.',
-      'Agradecer al equipo técnico y abrir espacio breve de consultas operativas reales sobre casos recientes en la red.',
-    ],
-    comandosReferencia: [
-      'Checklist obligatorio pre-reemplazo de ONT / pre-recableado',
-      'Registro mínimo de ticket: dBm Roseta | dBm NAP | Estado LEDs | SN ONT',
+      'Registro mínimo de ticket: dBm Roseta | dBm NAP | LEDs ONT | SN ONT',
     ],
   },
 ];
