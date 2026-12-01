@@ -1,21 +1,22 @@
 /**
  * Registro centralizado de recursos locales (o URLs de SharePoint / CDN).
  *
- * Para usar archivos locales:
- *   Copiá cada archivo en public/recursos/{videos|presentaciones|asignaciones}/
+ * IMPORTANTE: Las URLs públicas en Vite siempre empiezan con `/recursos/...`
+ * (nunca `/public/recursos/...`).
  *
- * Para migrar a SharePoint u otro servidor externo:
- *   Reemplazá las bases en BASE_URLS o la propiedad `url` de cualquier archivo individual.
+ * Archivos locales:
+ *   public/recursos/{videos|presentaciones|asignaciones}/
  */
 
 export const BASE_URLS = {
   videos: '/recursos/videos',
   presentaciones: '/recursos/presentaciones',
   asignaciones: '/recursos/asignaciones',
+  imagenes: '/recursos/imagenes',
 };
 
 function buildUrl(base, filename) {
-  return `${base}/${encodeURIComponent(filename)}`;
+  return encodeURI(`${base}/${filename}`);
 }
 
 function crearRecurso(base, carpetaRelativa, filename, etiqueta) {
@@ -84,38 +85,38 @@ export const PRESENTACIONES_EQUIPOS = {
   ma5800: crearRecurso(
     BASE_URLS.presentaciones,
     'presentaciones',
-    'Huawei SmartAX MA5800 (OLT) - Guía Básica.pdf',
+    'ma5800.pdf',
     'Guía Básica — Huawei SmartAX MA5800 (OLT)'
   ),
   bbu5900: crearRecurso(
     BASE_URLS.presentaciones,
     'presentaciones',
-    'Huawei BBU5900 - Guía Básica.pdf',
+    'bbu5900.pdf',
     'Guía Básica — Huawei BBU5900'
   ),
   ne40e: crearRecurso(
     BASE_URLS.presentaciones,
     'presentaciones',
-    'Huawei NE40E - Guía Básica.pdf',
+    'ne40e.pdf',
     'Guía Básica — Huawei NE40E'
   ),
   osn9800: crearRecurso(
     BASE_URLS.presentaciones,
     'presentaciones',
-    'Huawei OptiX OSN 9800 DWDM - Guía Básica.pdf',
-    'Guía Básica — Huawei OptiX OSN 9800 DWDM'
+    'osn9800.pdf',
+    'Guía Básica — Huawei OSN 9800'
   ),
   ciena6500: crearRecurso(
     BASE_URLS.presentaciones,
     'presentaciones',
-    'Ciena 6500 DWDM - Guía Básica.pdf',
-    'Guía Básica — Ciena 6500 DWDM'
+    'ciena6500.pdf',
+    'Guía Básica — Ciena 6500'
   ),
   siemensHit: crearRecurso(
     BASE_URLS.presentaciones,
     'presentaciones',
-    'Equipos SDH Siemens hiT 70xx - Guía Básica.pdf',
-    'Guía Básica — Siemens hiT 70xx (SDH)'
+    'siemens-hit.pdf',
+    'Guía Básica — Siemens hiT 70xx'
   ),
 };
 
@@ -123,10 +124,13 @@ export const ASIGNACIONES_ARCHIVOS = {
   ADEFO: [
     crearRecurso(BASE_URLS.asignaciones, 'asignaciones', '2023-ADEFO-1278-0.xls'),
     crearRecurso(BASE_URLS.asignaciones, 'asignaciones', '2026-ADEFO-3995-1.xls'),
+    crearRecurso(BASE_URLS.asignaciones, 'asignaciones', '2026-ADEFO-4002-0.xls'),
+    crearRecurso(BASE_URLS.asignaciones, 'asignaciones', '2025-ADEFO-1253-0.xls'),
     crearRecurso(BASE_URLS.asignaciones, 'asignaciones', '2025-ADEFO-828-1.xls'),
     crearRecurso(BASE_URLS.asignaciones, 'asignaciones', '2022-ADEFO-555-2.xls'),
   ],
   ADECIR: [
+    crearRecurso(BASE_URLS.asignaciones, 'asignaciones', '2026-ADECIR-7200-0.xls'),
     crearRecurso(BASE_URLS.asignaciones, 'asignaciones', '2026-ADECIR-7308-0.xls'),
     crearRecurso(BASE_URLS.asignaciones, 'asignaciones', '2026-ADECIR-4833-1.xls'),
     crearRecurso(BASE_URLS.asignaciones, 'asignaciones', '2026-ADECIR-5685-1.xls'),
@@ -135,7 +139,7 @@ export const ASIGNACIONES_ARCHIVOS = {
   ADRED: [
     crearRecurso(BASE_URLS.asignaciones, 'asignaciones', '2026-ADRED-4779-0.xls'),
     crearRecurso(BASE_URLS.asignaciones, 'asignaciones', '2026-ADRED-4221-1.xls'),
-    crearRecurso(BASE_URLS.asignaciones, 'asignaciones', 'dpl_fo_A33-0246 (2).pdf'),
+    crearRecurso(BASE_URLS.asignaciones, 'asignaciones', 'dpl_fo_A33-O246 (2).pdf'),
     crearRecurso(BASE_URLS.asignaciones, 'asignaciones', '2026-ADRED-5254-0.xls'),
     crearRecurso(
       BASE_URLS.asignaciones,
@@ -143,5 +147,44 @@ export const ASIGNACIONES_ARCHIVOS = {
       'DPL_FO_6109176061_VILLA_NUEVA_RB_MVS_ARME1307_MATHUS_HOYOS_4275.xlsx'
     ),
     crearRecurso(BASE_URLS.asignaciones, 'asignaciones', '2026-ADRED-4228-1.xls'),
+  ],
+};
+
+export const IMAGENES_ASIGNACIONES = {
+  ADEFO: [
+    crearRecurso(
+      BASE_URLS.imagenes,
+      'imagenes',
+      'adefo-encabezado.png',
+      'Encabezado ADEFO: Año, número, versión y cable de acceso'
+    ),
+    crearRecurso(
+      BASE_URLS.imagenes,
+      'imagenes',
+      'adefo-datos.webp',
+      'Detalle ADEFO: Equipo, sala, posición ROM, puerto y terminación'
+    ),
+  ],
+  ADECIR: [
+    crearRecurso(
+      BASE_URLS.imagenes,
+      'imagenes',
+      'adecir-encabezado.jpg',
+      'Encabezado ADECIR: Velocidad, domicilio, equipo cliente y ROM de salida'
+    ),
+    crearRecurso(
+      BASE_URLS.imagenes,
+      'imagenes',
+      'adecir-terminacion.png',
+      'Trazado ADECIR: Capacidad de puerto, cable y pelos de fibra asignados'
+    ),
+  ],
+  ADRED: [
+    crearRecurso(
+      BASE_URLS.imagenes,
+      'imagenes',
+      'adred-ejemplo.jpg',
+      'Ejemplo ADRED: Enlace Radio Base (Overlay 5G) NE40E → BBU'
+    ),
   ],
 };

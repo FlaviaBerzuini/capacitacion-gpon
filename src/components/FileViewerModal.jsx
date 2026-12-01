@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
   Download,
@@ -11,6 +12,15 @@ import {
   Table2,
   X,
 } from 'lucide-react';
+
+function getSafeFileUrl(rawUrl) {
+  if (!rawUrl) return '';
+  try {
+    return encodeURI(decodeURI(rawUrl));
+  } catch {
+    return encodeURI(rawUrl);
+  }
+}
 
 function getColumnLetter(index) {
   let letter = '';
@@ -27,7 +37,6 @@ function normalizeSheetRows(rawRows) {
     return { rows: [], colCount: 0 };
   }
 
-  // Trim trailing completely empty rows
   let lastNonEmptyRow = rawRows.length - 1;
   while (
     lastNonEmptyRow >= 0 &&
@@ -41,7 +50,6 @@ function normalizeSheetRows(rawRows) {
     return { rows: [], colCount: 0 };
   }
 
-  // Determine widest non-empty column
   let maxCols = 0;
   for (const row of trimmedRows) {
     for (let c = row.length - 1; c >= 0; c--) {
@@ -72,18 +80,20 @@ function looksLikeHtml(arrayBuffer) {
 }
 
 export default function FileViewerModal({ recurso, onClose }) {
+  const isPdf = recurso?.tipo === 'pdf';
+  const isExcel = recurso?.tipo === 'xls' || recurso?.tipo === 'xlsx';
+  const fileUrl = useMemo(() => getSafeFileUrl(recurso?.url), [recurso?.url]);
+
   const [estado, setEstado] = useState('loading'); // 'loading' | 'ready' | 'missing' | 'error'
   const [errorMsg, setErrorMsg] = useState('');
+  const [pdfBlobUrl, setPdfBlobUrl] = useState('');
   const [sheetNames, setSheetNames] = useState([]);
   const [sheetsData, setSheetsData] = useState({});
   const [activeSheet, setActiveSheet] = useState('');
   const [filtroTexto, setFiltroTexto] = useState('');
   const [reloadNonce, setReloadNonce] = useState(0);
 
-  const isPdf = recurso?.tipo === 'pdf';
-  const isExcel = recurso?.tipo === 'xls' || recurso?.tipo === 'xlsx';
-
-  // Lock background scroll, pause global slide shortcuts, and handle Escape
+  // Lock background scroll, pause global slide shortcuts, and close on Escape
   useEffect(() => {
     if (!recurso) return undefined;
 
@@ -106,32 +116,44 @@ export default function FileViewerModal({ recurso, onClose }) {
     };
   }, [recurso, onClose]);
 
-  // Load local file (PDF availability check or Excel SheetJS parsing)
+  // Fetch + validate Content-Type (anti-Vite HTML fallback) for PDF (Blob URL) and Excel (SheetJS)
   useEffect(() => {
     if (!recurso) return undefined;
     let cancelled = false;
+    let createdBlobUrl = '';
 
     async function cargarArchivo() {
       setEstado('loading');
       setErrorMsg('');
+      setPdfBlobUrl('');
       setFiltroTexto('');
 
       try {
         if (isPdf) {
-          const response = await fetch(recurso.url, { method: 'HEAD' });
+          const response = await fetch(fileUrl);
           const contentType = (response.headers.get('content-type') || '').toLowerCase();
 
-          if (!response.ok || contentType.includes('text/html')) {
+          // Guard against Vite SPA fallback (text/html) or 404
+          if (!response.ok || contentType.includes('text/html') || !contentType.includes('application/pdf')) {
             if (!cancelled) setEstado('missing');
             return;
           }
 
-          if (!cancelled) setEstado('ready');
+          const blob = await response.blob();
+          createdBlobUrl = URL.createObjectURL(blob);
+
+          if (!cancelled) {
+            setPdfBlobUrl(createdBlobUrl);
+            setEstado('ready');
+          } else {
+            URL.revokeObjectURL(createdBlobUrl);
+            createdBlobUrl = '';
+          }
           return;
         }
 
         if (isExcel) {
-          const response = await fetch(recurso.url);
+          const response = await fetch(fileUrl);
           const contentType = (response.headers.get('content-type') || '').toLowerCase();
 
           if (!response.ok || contentType.includes('text/html')) {
@@ -175,17 +197,21 @@ export default function FileViewerModal({ recurso, onClose }) {
         }
       } catch (err) {
         if (!cancelled) {
-          setErrorMsg(err?.message || 'No se pudo leer el archivo solicitado.');
+          setErrorMsg(err?.message || 'No se pudo cargar el archivo solicitado.');
           setEstado('error');
         }
       }
     }
 
     cargarArchivo();
+
     return () => {
       cancelled = true;
+      if (createdBlobUrl) {
+        URL.revokeObjectURL(createdBlobUrl);
+      }
     };
-  }, [recurso, isPdf, isExcel, reloadNonce]);
+  }, [recurso, fileUrl, isPdf, isExcel, reloadNonce]);
 
   const currentSheet = activeSheet ? sheetsData[activeSheet] : null;
 
@@ -200,23 +226,23 @@ export default function FileViewerModal({ recurso, onClose }) {
       .filter(({ cells }) => cells.some((cell) => cell.toLowerCase().includes(query)));
   }, [currentSheet, filtroTexto]);
 
-  if (!recurso) return null;
+  if (!recurso || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={`Vista previa de ${recurso.filename}`}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-5 animate-reveal"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/85 p-2 backdrop-blur-sm sm:p-4"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="flex h-[90vh] w-[92vw] max-w-[1600px] flex-col overflow-hidden rounded-2xl border border-[#1F2937] bg-[#0B0F19] shadow-[0_0_60px_rgba(0,0,0,0.85)]"
+        className="flex h-[94vh] w-[96vw] flex-col overflow-hidden rounded-2xl border border-[#1F2937] bg-[#0B0F19] shadow-[0_0_70px_rgba(0,0,0,0.9)]"
       >
-        {/* Modal Header */}
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1F2937] bg-[#111827] px-4 py-3 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+        {/* Fixed Top Header Bar inside Modal */}
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#1F2937] bg-[#111827] px-4 py-3 sm:px-6">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             <span
               className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
                 isPdf
@@ -230,7 +256,7 @@ export default function FileViewerModal({ recurso, onClose }) {
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h2 className="truncate font-mono text-sm font-bold text-white sm:text-base">
-                  {recurso.filename}
+                  {recurso.etiqueta || recurso.filename}
                 </h2>
                 <span
                   className={`shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
@@ -240,42 +266,38 @@ export default function FileViewerModal({ recurso, onClose }) {
                   {recurso.tipo}
                 </span>
               </div>
-              <div className="truncate font-mono text-[11px] text-slate-400">
+              <div className="hidden truncate font-mono text-[11px] text-slate-400 sm:block">
                 {recurso.rutaLocal}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <a
-              href={recurso.url}
+              href={fileUrl}
               download={recurso.filename}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl border border-cyan-500/45 bg-cyan-500/12 px-3.5 py-2 font-mono text-xs font-semibold text-cyan-200 transition-colors hover:border-cyan-400 hover:bg-cyan-500/22"
+              className="inline-flex items-center gap-2 rounded-xl border border-cyan-500/50 bg-cyan-500/15 px-3.5 py-2 font-mono text-xs font-bold text-cyan-200 transition-colors hover:border-cyan-400 hover:bg-cyan-500/25"
             >
-              <Download className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Descargar archivo original</span>
-              <span className="sm:hidden">Descargar</span>
+              <Download className="h-4 w-4" />
+              <span>Descargar</span>
             </a>
 
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#374151] bg-[#0B0F19] px-3 py-2 font-mono text-xs font-bold text-slate-200 transition-colors hover:border-red-500/60 hover:text-red-300 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-red-500/60 bg-red-500/20 px-4 py-2 font-mono text-xs font-extrabold text-red-100 transition-colors hover:bg-red-500 hover:text-white cursor-pointer"
             >
-              <X className="h-4 w-4" />
-              <span>Cerrar</span>
-              <kbd className="hidden rounded border border-[#374151] bg-[#111827] px-1.5 py-0.5 text-[10px] text-slate-400 sm:inline-block">
-                Esc
-              </kbd>
+              <X className="h-4 w-4 stroke-[2.5]" />
+              <span>Cerrar (ESC)</span>
             </button>
           </div>
         </header>
 
         {/* Excel Sheet Tabs + Quick Search Toolbar */}
         {isExcel && estado === 'ready' && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1F2937] bg-[#0D1321] px-4 py-2.5 sm:px-6">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#1F2937] bg-[#0D1321] px-4 py-2.5 sm:px-6">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="mr-1 inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-slate-500">
                 <Table2 className="h-3.5 w-3.5 text-emerald-400" />
@@ -311,7 +333,7 @@ export default function FileViewerModal({ recurso, onClose }) {
                   value={filtroTexto}
                   onChange={(e) => setFiltroTexto(e.target.value)}
                   placeholder="Filtrar filas (ROM, cable, H4...)"
-                  className="w-56 rounded-lg border border-[#1F2937] bg-[#0B0F19] py-1.5 pr-3 pl-8 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none sm:w-64"
+                  className="w-52 rounded-lg border border-[#1F2937] bg-[#0B0F19] py-1.5 pr-3 pl-8 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none sm:w-64"
                 />
               </div>
               <span className="hidden font-mono text-[11px] text-slate-400 md:inline">
@@ -322,9 +344,10 @@ export default function FileViewerModal({ recurso, onClose }) {
         )}
 
         {/* Modal Body */}
-        <div className="relative flex-1 overflow-hidden bg-[#0B0F19]">
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-[#0B0F19]">
+          {/* Loading */}
           {estado === 'loading' && (
-            <div className="flex h-full flex-col items-center justify-center gap-3 text-slate-300">
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 text-slate-300">
               <Loader2 className="h-8 w-8 animate-spin text-cyan-400" />
               <span className="font-mono text-xs uppercase tracking-wider text-slate-400">
                 Cargando {recurso.filename}...
@@ -332,49 +355,54 @@ export default function FileViewerModal({ recurso, onClose }) {
             </div>
           )}
 
+          {/* Missing File Alert (Blocks Vite text/html fallback!) */}
           {estado === 'missing' && (
-            <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
+            <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-500/45 bg-amber-500/12 text-amber-400">
                 <AlertTriangle className="h-7 w-7" />
               </div>
 
               <div className="max-w-xl space-y-1.5">
                 <div className="font-mono text-xs font-bold uppercase tracking-wider text-amber-300">
-                  Archivo local no encontrado
+                  Archivo no encontrado en esta ruta
                 </div>
                 <p className="text-sm leading-relaxed text-slate-300">
-                  El visor integrado está listo, pero todavía no se encontró{' '}
-                  <strong className="font-mono text-white">{recurso.filename}</strong> en la carpeta local del proyecto.
+                  El servidor no encontró el archivo{' '}
+                  <strong className="font-mono text-white">{recurso.filename}</strong> en la ruta esperada. Verificá que el archivo exista con ese nombre y extensión exactos:
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-[#1F2937] bg-[#111827] px-4 py-2.5 font-mono text-xs text-cyan-300">
-                <FolderOpen className="h-4 w-4 shrink-0 text-emerald-400" />
-                <span className="break-all">{recurso.rutaLocal}</span>
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center justify-center gap-2 rounded-xl border border-[#1F2937] bg-[#111827] px-4 py-2.5 font-mono text-xs text-cyan-300">
+                  <FolderOpen className="h-4 w-4 shrink-0 text-emerald-400" />
+                  <span className="break-all">{recurso.rutaLocal}</span>
+                </div>
+                <div className="font-mono text-[11px] text-slate-500">
+                  URL solicitada: <code className="text-slate-300">{fileUrl}</code>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setReloadNonce((n) => n + 1)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-cyan-500/45 bg-cyan-500/12 px-4 py-2 font-mono text-xs font-semibold text-cyan-200 hover:bg-cyan-500/20 transition-colors cursor-pointer"
-                >
-                  <RefreshCw className="h-3.5 w-3.5" />
-                  Reintentar lectura
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setReloadNonce((n) => n + 1)}
+                className="inline-flex items-center gap-2 rounded-xl border border-cyan-500/45 bg-cyan-500/12 px-4 py-2 font-mono text-xs font-semibold text-cyan-200 hover:bg-cyan-500/20 transition-colors cursor-pointer"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                Reintentar lectura
+              </button>
             </div>
           )}
 
+          {/* Parse / Read Error */}
           {estado === 'error' && (
-            <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
               <AlertTriangle className="h-8 w-8 text-red-400" />
               <div className="font-mono text-sm font-bold text-red-300">
                 Error al visualizar el archivo
               </div>
               <p className="max-w-md text-xs text-slate-400">{errorMsg}</p>
               <a
-                href={recurso.url}
+                href={fileUrl}
                 download={recurso.filename}
                 className="mt-2 inline-flex items-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-500/12 px-4 py-2 font-mono text-xs font-semibold text-cyan-200"
               >
@@ -384,18 +412,18 @@ export default function FileViewerModal({ recurso, onClose }) {
             </div>
           )}
 
-          {/* PDF Iframe Surface */}
-          {estado === 'ready' && isPdf && (
+          {/* PDF Blob URL Iframe Surface (Guaranteed real application/pdf) */}
+          {isPdf && estado === 'ready' && pdfBlobUrl && (
             <iframe
               title={`Visor PDF — ${recurso.filename}`}
-              src={recurso.url}
-              className="h-full w-full border-0 bg-[#111827]"
+              src={pdfBlobUrl}
+              className="h-full w-full flex-1 border-0 bg-white"
             />
           )}
 
-          {/* Excel Table Surface */}
-          {estado === 'ready' && isExcel && currentSheet && (
-            <div className="h-full w-full overflow-auto">
+          {/* Excel Table Surface with Full Horizontal & Vertical Scroll */}
+          {isExcel && estado === 'ready' && currentSheet && (
+            <div className="min-h-0 flex-1 overflow-auto">
               {currentSheet.rows.length === 0 ? (
                 <div className="flex h-full items-center justify-center font-mono text-xs text-slate-400">
                   La hoja &ldquo;{activeSheet}&rdquo; no contiene celdas con datos.
@@ -447,9 +475,7 @@ export default function FileViewerModal({ recurso, onClose }) {
                               <td
                                 key={cIdx}
                                 className={`max-w-[360px] border-r border-[#1F2937]/60 px-3 py-2 align-top break-words whitespace-pre-wrap ${
-                                  hasMatch
-                                    ? 'bg-amber-500/20 text-amber-200 font-bold'
-                                    : ''
+                                  hasMatch ? 'bg-amber-500/20 font-bold text-amber-200' : ''
                                 }`}
                               >
                                 {cell}
@@ -466,6 +492,7 @@ export default function FileViewerModal({ recurso, onClose }) {
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

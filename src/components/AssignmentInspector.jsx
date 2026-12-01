@@ -3,13 +3,16 @@ import {
   CheckCircle2,
   FileSpreadsheet,
   FolderDown,
+  Image as ImageIcon,
   Info,
   MousePointerClick,
   Search,
+  ZoomIn,
 } from 'lucide-react';
-import { ASIGNACIONES_ARCHIVOS } from '../data/recursos';
+import { ASIGNACIONES_ARCHIVOS, IMAGENES_ASIGNACIONES } from '../data/recursos';
 import ResourceButton from './ResourceButton';
 import FileViewerModal from './FileViewerModal';
+import ImageLightbox from './ImageLightbox';
 
 const CASOS_ASIGNACION = {
   ADEFO: {
@@ -56,6 +59,7 @@ const CASOS_ASIGNACION = {
         verificacion: 'Comprobar que el puerto en placa GPHF/GPSF esté libre o coincida con la hoja de asignación.',
       },
     ],
+    imagenes: IMAGENES_ASIGNACIONES.ADEFO,
     archivos: ASIGNACIONES_ARCHIVOS.ADEFO,
   },
   ADECIR: {
@@ -129,6 +133,7 @@ const CASOS_ASIGNACION = {
         verificacion: 'Confirmar continuidad extremo a extremo (Tx/Rx cruzados correctamente) sobre pelos 9 y 10.',
       },
     ],
+    imagenes: IMAGENES_ASIGNACIONES.ADECIR,
     archivos: ASIGNACIONES_ARCHIVOS.ADECIR,
   },
   ADRED: {
@@ -184,6 +189,7 @@ const CASOS_ASIGNACION = {
         verificacion: 'Comprobar LED de enlace óptico en XGE1 y niveles de potencia Rx/Tx en ambos extremos del vínculo 10G.',
       },
     ],
+    imagenes: IMAGENES_ASIGNACIONES.ADRED,
     archivos: ASIGNACIONES_ARCHIVOS.ADRED,
   },
 };
@@ -227,6 +233,7 @@ export default function AssignmentInspector() {
   const caso = CASOS_ASIGNACION[tabActiva];
   const [campoSeleccionadoId, setCampoSeleccionadoId] = useState(caso.campos[0].id);
   const [archivoEnVista, setArchivoEnVista] = useState(null);
+  const [imagenEnVista, setImagenEnVista] = useState(null);
 
   const campoActivo =
     caso.campos.find((c) => c.id === campoSeleccionadoId) || caso.campos[0];
@@ -392,6 +399,62 @@ export default function AssignmentInspector() {
         </div>
       </div>
 
+      {/* Annotated Visual Examples Section */}
+      {caso.imagenes && caso.imagenes.length > 0 && (
+        <div className="rounded-2xl border border-[#1F2937] bg-[#111827]/95 p-4 sm:p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ImageIcon className={`h-4.5 w-4.5 ${accent.text}`} />
+              <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-200">
+                Ejemplos visuales anotados · {caso.sigla}
+              </h4>
+            </div>
+            <span className="font-mono text-[11px] text-slate-400">
+              Hacé clic sobre una captura para abrir en pantalla completa
+            </span>
+          </div>
+
+          <div
+            className={
+              caso.imagenes.length === 1
+                ? 'mx-auto max-w-4xl'
+                : 'grid gap-4 md:grid-cols-2'
+            }
+          >
+            {caso.imagenes.map((img) => (
+              <button
+                key={img.filename}
+                type="button"
+                onClick={() => setImagenEnVista(img)}
+                className="group flex w-full flex-col overflow-hidden rounded-xl border border-slate-700/60 bg-[#0B0F19] p-3 text-left transition-all hover:border-cyan-500/60 hover:shadow-[0_0_24px_rgba(6,182,212,0.14)] cursor-pointer"
+              >
+                <div className="mb-2.5 flex items-start justify-between gap-2">
+                  <span className="text-xs font-semibold leading-snug text-slate-100 group-hover:text-cyan-200 sm:text-sm">
+                    {img.etiqueta}
+                  </span>
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-700 bg-[#111827] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-cyan-300 transition-colors group-hover:border-cyan-400/60 group-hover:bg-cyan-500/15">
+                    <ZoomIn className="h-3 w-3" />
+                    Click para ampliar
+                  </span>
+                </div>
+
+                {/* Light inner frame so capture arrows & notes read clearly */}
+                <div className="relative flex flex-1 items-center justify-center overflow-hidden rounded-lg border border-slate-700/50 bg-white p-2">
+                  <img
+                    src={img.url}
+                    alt={img.etiqueta}
+                    loading="lazy"
+                    className={`w-full object-contain transition-transform duration-300 group-hover:scale-[1.015] ${
+                      caso.imagenes.length === 1 ? 'max-h-[420px]' : 'max-h-[270px]'
+                    }`}
+                  />
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Practice Files Panel (.xls / .xlsx / .pdf) */}
       <div className="rounded-2xl border border-[#1F2937] bg-[#111827]/90 p-4 sm:p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -422,6 +485,13 @@ export default function AssignmentInspector() {
         <FileViewerModal
           recurso={archivoEnVista}
           onClose={() => setArchivoEnVista(null)}
+        />
+      )}
+
+      {imagenEnVista && (
+        <ImageLightbox
+          imagen={imagenEnVista}
+          onClose={() => setImagenEnVista(null)}
         />
       )}
     </div>
