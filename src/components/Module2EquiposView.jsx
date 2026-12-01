@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Cpu, MapPin, Server, Tag } from 'lucide-react';
 import { EQUIPOS_RED } from '../data/modulos';
 import ResourceButton from './ResourceButton';
+import FileViewerModal from './FileViewerModal';
 
 function getBadgeStyle(color) {
   switch (color) {
@@ -16,6 +18,8 @@ function getBadgeStyle(color) {
 }
 
 export default function Module2EquiposView() {
+  const [guiaEnVista, setGuiaEnVista] = useState(null);
+
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-[#1F2937] bg-[#111827]/95 p-5 sm:p-7">
@@ -24,8 +28,8 @@ export default function Module2EquiposView() {
             <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/12 px-3 py-1 font-mono text-xs font-bold text-emerald-300">
               MÓDULO 02 · EQUIPAMIENTO CRÍTICO
             </span>
-            <span className="rounded-lg border border-[#1F2937] bg-[#0B0F19] px-3 py-1 font-mono text-xs text-amber-300">
-              6 Equipos Clave + Guías PPTX
+            <span className="rounded-lg border border-[#1F2937] bg-[#0B0F19] px-3 py-1 font-mono text-xs text-red-300">
+              6 Equipos Clave + Guías PDF
             </span>
           </div>
 
@@ -38,7 +42,7 @@ export default function Module2EquiposView() {
           Conociendo los Equipos de la Red
         </h1>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base">
-          Identificá la función operativa, la ubicación en la arquitectura y la guía básica en PowerPoint de cada plataforma que aparece en las asignaciones y reclamos.
+          Identificá la función operativa, la ubicación en la arquitectura y visualizá directamente en pantalla la guía básica en PDF de cada plataforma que aparece en las asignaciones y reclamos.
         </p>
 
         {/* 6 Equipment Technical Cards */}
@@ -108,14 +112,22 @@ export default function Module2EquiposView() {
               <div className="mt-5 border-t border-[#1F2937] pt-3.5">
                 <ResourceButton
                   recurso={equipo.recurso}
-                  label="Abrir Guía Básica (.pptx)"
+                  label="Abrir Guía Básica"
                   compact
+                  onPreview={setGuiaEnVista}
                 />
               </div>
             </article>
           ))}
         </div>
       </section>
+
+      {guiaEnVista && (
+        <FileViewerModal
+          recurso={guiaEnVista}
+          onClose={() => setGuiaEnVista(null)}
+        />
+      )}
     </div>
   );
 }

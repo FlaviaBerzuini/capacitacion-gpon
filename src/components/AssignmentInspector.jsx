@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { ASIGNACIONES_ARCHIVOS } from '../data/recursos';
 import ResourceButton from './ResourceButton';
+import FileViewerModal from './FileViewerModal';
 
 const CASOS_ASIGNACION = {
   ADEFO: {
@@ -225,6 +226,7 @@ export default function AssignmentInspector() {
   const [tabActiva, setTabActiva] = useState('ADEFO');
   const caso = CASOS_ASIGNACION[tabActiva];
   const [campoSeleccionadoId, setCampoSeleccionadoId] = useState(caso.campos[0].id);
+  const [archivoEnVista, setArchivoEnVista] = useState(null);
 
   const campoActivo =
     caso.campos.find((c) => c.id === campoSeleccionadoId) || caso.campos[0];
@@ -406,10 +408,22 @@ export default function AssignmentInspector() {
 
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {caso.archivos.map((archivo) => (
-            <ResourceButton key={archivo.filename} recurso={archivo} compact />
+            <ResourceButton
+              key={archivo.filename}
+              recurso={archivo}
+              compact
+              onPreview={setArchivoEnVista}
+            />
           ))}
         </div>
       </div>
+
+      {archivoEnVista && (
+        <FileViewerModal
+          recurso={archivoEnVista}
+          onClose={() => setArchivoEnVista(null)}
+        />
+      )}
     </div>
   );
 }

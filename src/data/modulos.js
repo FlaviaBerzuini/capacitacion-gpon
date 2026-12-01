@@ -23,7 +23,7 @@ export const MODULOS_CURSO = [
     id: 2,
     codigo: '02',
     nombre: 'Equipos de Red',
-    sublabel: '6 Equipos · Guías PPTX',
+    sublabel: '6 Equipos · Guías PDF',
     descripcion: 'Conociendo el hardware clave de acceso, móvil, backbone IP/MPLS y transporte óptico/SDH.',
     primeraSlide: 'm2-equipos',
     slides: ['m2-equipos'],

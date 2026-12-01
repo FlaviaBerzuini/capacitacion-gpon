@@ -29,7 +29,6 @@ export default function App() {
   const [vista, setVista] = useState('landing'); // 'landing' | 'presentacion'
   const [slideId, setSlideId] = useState(SLIDES_ORDEN[0].id);
   const [respuestaRevelada, setRespuestaRevelada] = useState(false);
-  const [guionAbierto, setGuionAbierto] = useState(false);
 
   const slideIndex = useMemo(() => {
     const idx = SLIDES_ORDEN.findIndex((s) => s.id === slideId);
@@ -47,7 +46,6 @@ export default function App() {
     setSlideId(exists ? targetSlideId : SLIDES_ORDEN[0].id);
     setVista('presentacion');
     setRespuestaRevelada(false);
-    setGuionAbierto(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -73,6 +71,10 @@ export default function App() {
   // Global Keyboard Navigation: ← / → and R
   useEffect(() => {
     const handleKeyDown = (event) => {
+      if (document.body.dataset.modalOpen === 'true') {
+        return;
+      }
+
       const tag = event.target?.tagName?.toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'video') {
         return;
@@ -133,8 +135,6 @@ export default function App() {
               bloque={bloqueGponActivo}
               respuestaRevelada={respuestaRevelada}
               onToggleRespuesta={() => setRespuestaRevelada((prev) => !prev)}
-              guionAbierto={guionAbierto}
-              onToggleGuion={() => setGuionAbierto((prev) => !prev)}
               onSelectBlock={irASlide}
             />
           );

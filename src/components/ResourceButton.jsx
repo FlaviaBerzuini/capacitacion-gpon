@@ -1,4 +1,4 @@
-import { Download, ExternalLink, FileSpreadsheet, FileText, Presentation } from 'lucide-react';
+import { Download, ExternalLink, Eye, FileSpreadsheet, FileText, Presentation } from 'lucide-react';
 
 function getStyleByType(tipo) {
   switch (tipo) {
@@ -43,11 +43,57 @@ function getStyleByType(tipo) {
   }
 }
 
-export default function ResourceButton({ recurso, label, compact = false }) {
+export default function ResourceButton({ recurso, label, compact = false, onPreview }) {
   if (!recurso) return null;
   const { Icon, badge, border, bg, iconColor, badgeBg } = getStyleByType(recurso.tipo);
   const displayLabel = label || recurso.filename;
 
+  // Interactive Preview Mode (primary "Ver" button + compact download icon button)
+  if (onPreview) {
+    return (
+      <div className="flex items-stretch gap-1.5">
+        <button
+          type="button"
+          onClick={() => onPreview(recurso)}
+          title={`Vista previa de ${recurso.filename}`}
+          className={`group flex min-w-0 flex-1 items-center justify-between gap-2 rounded-xl border text-left transition-all cursor-pointer ${border} ${bg} ${
+            compact ? 'px-3 py-2 text-xs' : 'px-3.5 py-2.5 text-xs sm:text-sm'
+          }`}
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            <Icon className={`h-4 w-4 shrink-0 ${iconColor}`} />
+            <span className="truncate font-mono font-semibold text-slate-100 group-hover:text-white">
+              {displayLabel}
+            </span>
+          </span>
+
+          <span className="flex shrink-0 items-center gap-1.5">
+            <span className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${badgeBg}`}>
+              {badge}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-md bg-[#0B0F19]/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-cyan-300 group-hover:text-cyan-200">
+              <Eye className="h-3 w-3" />
+              Ver
+            </span>
+          </span>
+        </button>
+
+        <a
+          href={recurso.url}
+          download={recurso.filename}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={`Descargar ${recurso.filename}`}
+          aria-label={`Descargar ${recurso.filename}`}
+          className="flex shrink-0 items-center justify-center rounded-xl border border-[#1F2937] bg-[#0B0F19] px-2.5 text-slate-400 transition-colors hover:border-cyan-500/60 hover:text-cyan-300"
+        >
+          <Download className="h-3.5 w-3.5" />
+        </a>
+      </div>
+    );
+  }
+
+  // Standard direct open/download mode (e.g., .pptx presentations)
   return (
     <a
       href={recurso.url}

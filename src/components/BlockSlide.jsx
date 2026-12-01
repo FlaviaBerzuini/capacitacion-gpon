@@ -2,7 +2,6 @@ import { Cpu, Film } from 'lucide-react';
 import { BLOQUES_GPON } from '../data/bloques';
 import NocVideoPlayer from './NocVideoPlayer';
 import DebateCard from './DebateCard';
-import InstructorNotes from './InstructorNotes';
 import TopologyDiagram from './diagrams/TopologyDiagram';
 import TdmaRogueDiagram from './diagrams/TdmaRogueDiagram';
 import ConnectorComparisonDiagram from './diagrams/ConnectorComparisonDiagram';
@@ -47,8 +46,6 @@ export default function BlockSlide({
   bloque,
   respuestaRevelada,
   onToggleRespuesta,
-  guionAbierto,
-  onToggleGuion,
   onSelectBlock,
 }) {
   return (
@@ -132,14 +129,6 @@ export default function BlockSlide({
         respuesta={bloque.respuesta}
         revelada={respuestaRevelada}
         onToggle={onToggleRespuesta}
-      />
-
-      {/* Discreet Collapsible Instructor Script */}
-      <InstructorNotes
-        guion={bloque.guion}
-        comandosReferencia={bloque.comandosReferencia}
-        abierto={guionAbierto}
-        onToggle={onToggleGuion}
       />
     </div>
   );

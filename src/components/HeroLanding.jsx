@@ -141,7 +141,7 @@ export default function HeroLanding({ onStartPresentation, onJumpToSlide, onJump
               </div>
               <div className="flex items-center justify-between">
                 <dt className="text-slate-400">Equipos Guía</dt>
-                <dd className="font-semibold text-cyan-300">6 PPTX técnicos</dd>
+                <dd className="font-semibold text-cyan-300">6 Guías PDF</dd>
               </div>
               <div className="flex items-center justify-between">
                 <dt className="text-slate-400">Asignaciones</dt>

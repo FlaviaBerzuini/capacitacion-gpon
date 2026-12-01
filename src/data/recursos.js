@@ -84,37 +84,37 @@ export const PRESENTACIONES_EQUIPOS = {
   ma5800: crearRecurso(
     BASE_URLS.presentaciones,
     'presentaciones',
-    'Huawei SmartAX MA5800 (OLT) - Guía Básica.pptx',
+    'Huawei SmartAX MA5800 (OLT) - Guía Básica.pdf',
     'Guía Básica — Huawei SmartAX MA5800 (OLT)'
   ),
   bbu5900: crearRecurso(
     BASE_URLS.presentaciones,
     'presentaciones',
-    'Huawei BBU5900 - Guía Básica.pptx',
+    'Huawei BBU5900 - Guía Básica.pdf',
     'Guía Básica — Huawei BBU5900'
   ),
   ne40e: crearRecurso(
     BASE_URLS.presentaciones,
     'presentaciones',
-    'Huawei NE40E - Guía Básica.pptx',
+    'Huawei NE40E - Guía Básica.pdf',
     'Guía Básica — Huawei NE40E'
   ),
   osn9800: crearRecurso(
     BASE_URLS.presentaciones,
     'presentaciones',
-    'Huawei OptiX OSN 9800 DWDM - Guía Básica.pptx',
+    'Huawei OptiX OSN 9800 DWDM - Guía Básica.pdf',
     'Guía Básica — Huawei OptiX OSN 9800 DWDM'
   ),
   ciena6500: crearRecurso(
     BASE_URLS.presentaciones,
     'presentaciones',
-    'Ciena 6500 DWDM - Guía Básica.pptx',
+    'Ciena 6500 DWDM - Guía Básica.pdf',
     'Guía Básica — Ciena 6500 DWDM'
   ),
   siemensHit: crearRecurso(
     BASE_URLS.presentaciones,
     'presentaciones',
-    'Equipos SDH Siemens hiT 70xx - Guía Básica.pptx',
+    'Equipos SDH Siemens hiT 70xx - Guía Básica.pdf',
     'Guía Básica — Siemens hiT 70xx (SDH)'
   ),
 };
