@@ -426,7 +426,7 @@ export default function AssignmentInspector() {
                 key={img.filename}
                 type="button"
                 onClick={() => setImagenEnVista(img)}
-                className="group flex w-full flex-col overflow-hidden rounded-xl border border-slate-700/60 bg-[#0B0F19] p-3 text-left transition-all hover:border-cyan-500/60 hover:shadow-[0_0_24px_rgba(6,182,212,0.14)] cursor-pointer"
+                className="group flex w-full flex-col rounded-xl border border-slate-700/60 bg-[#0B0F19] p-3 text-left transition-all hover:border-cyan-500/60 hover:shadow-[0_0_24px_rgba(6,182,212,0.14)] cursor-pointer"
               >
                 <div className="mb-2.5 flex items-start justify-between gap-2">
                   <span className="text-xs font-semibold leading-snug text-slate-100 group-hover:text-cyan-200 sm:text-sm">
@@ -438,14 +438,14 @@ export default function AssignmentInspector() {
                   </span>
                 </div>
 
-                {/* Light inner frame so capture arrows & notes read clearly */}
-                <div className="relative flex flex-1 items-center justify-center overflow-hidden rounded-lg border border-slate-700/50 bg-white p-2">
+                {/* Full-height white inner frame — zero clipping at top or edges */}
+                <div className="w-full rounded-lg border border-slate-700/50 bg-white p-2.5">
                   <img
                     src={img.url}
                     alt={img.etiqueta}
                     loading="lazy"
-                    className={`w-full object-contain transition-transform duration-300 group-hover:scale-[1.015] ${
-                      caso.imagenes.length === 1 ? 'max-h-[420px]' : 'max-h-[270px]'
+                    className={`mx-auto block h-auto w-full object-contain ${
+                      caso.imagenes.length === 1 ? 'max-h-[540px]' : 'max-h-[360px]'
                     }`}
                   />
                 </div>

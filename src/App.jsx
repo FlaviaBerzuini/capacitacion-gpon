@@ -13,7 +13,7 @@ import SlideNavFooter from './components/SlideNavFooter';
 const SLIDES_ORDEN = [
   { id: 'm1-objetivos', moduloId: 1, etiqueta: 'Módulo 1 · Objetivos e Importancia', hasDebate: false },
   { id: 'm1-componentes', moduloId: 1, etiqueta: 'Módulo 1 · 5 Componentes y Topología', hasDebate: false },
-  { id: 'm2-equipos', moduloId: 2, etiqueta: 'Módulo 2 · 6 Equipos de Red', hasDebate: false },
+  { id: 'm2-equipos', moduloId: 2, etiqueta: 'Módulo 2 · 7 Equipos de Red', hasDebate: false },
   { id: 'm3-tipos', moduloId: 3, etiqueta: 'Módulo 3 · ADEFO / ADECIR / ADRED', hasDebate: true },
   { id: 'm4-inspector', moduloId: 4, etiqueta: 'Módulo 4 · Lectura de Asignaciones', hasDebate: false },
   ...BLOQUES_GPON.map((b) => ({

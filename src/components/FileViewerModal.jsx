@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
@@ -12,6 +12,19 @@ import {
   Table2,
   X,
 } from 'lucide-react';
+import PdfCanvasViewer from './PdfCanvasViewer';
+
+// Standard Excel BIFF8 indexed color palette (0..63)
+const EXCEL_INDEXED_PALETTE = [
+  '000000', 'FFFFFF', 'FF0000', '00FF00', '0000FF', 'FFFF00', 'FF00FF', '00FFFF',
+  '000000', 'FFFFFF', 'FF0000', '00FF00', '0000FF', 'FFFF00', 'FF00FF', '00FFFF',
+  '800000', '008000', '000080', '808000', '800080', '008080', 'C0C0C0', '808080',
+  '9999FF', '993366', 'FFFFCC', 'CCFFFF', '660066', 'FF8080', '0066CC', 'CCCCFF',
+  '000080', 'FF00FF', 'FFFF00', '00FFFF', '800080', '800000', '008080', '0000FF',
+  '00CCFF', 'CCFFFF', 'CCFFCC', 'FFFF99', '99CCFF', 'FF99CC', 'CC99FF', 'FFCC99',
+  '3366FF', '33CCCC', '99CC00', 'FFCC00', 'FF9900', 'FF6600', '666699', '969696',
+  '003366', '339966', '003300', '333300', '993300', '993366', '333399', '333333',
+];
 
 function getSafeFileUrl(rawUrl) {
   if (!rawUrl) return '';
@@ -32,51 +45,152 @@ function getColumnLetter(index) {
   return letter;
 }
 
-function normalizeSheetRows(rawRows) {
-  if (!Array.isArray(rawRows) || rawRows.length === 0) {
-    return { rows: [], colCount: 0 };
+function normalizeHex(raw) {
+  if (!raw || typeof raw !== 'string') return null;
+  const clean = raw.replace('#', '').trim().toUpperCase();
+  if (clean.length === 8) return `#${clean.slice(2)}`; // ARGB -> RGB
+  if (clean.length === 6 && /^[0-9A-F]{6}$/.test(clean)) return `#${clean}`;
+  return null;
+}
+
+function applyTint(hex, tint) {
+  if (!hex || typeof tint !== 'number' || tint === 0) return hex;
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+
+  const adjust = (ch) => {
+    const val = tint < 0 ? ch * (1 + tint) : ch + (255 - ch) * tint;
+    return Math.max(0, Math.min(255, Math.round(val)));
+  };
+
+  const toHex = (v) => v.toString(16).padStart(2, '0').toUpperCase();
+  return `#${toHex(adjust(r))}${toHex(adjust(g))}${toHex(adjust(b))}`;
+}
+
+function resolveExcelColorObject(colorObj, themeScheme) {
+  if (!colorObj || typeof colorObj !== 'object') return null;
+
+  if (colorObj.rgb) {
+    return normalizeHex(colorObj.rgb);
   }
 
-  let lastNonEmptyRow = rawRows.length - 1;
-  while (
-    lastNonEmptyRow >= 0 &&
-    rawRows[lastNonEmptyRow].every((cell) => String(cell ?? '').trim() === '')
+  if (typeof colorObj.theme === 'number' && Array.isArray(themeScheme)) {
+    const themeEntry = themeScheme[colorObj.theme];
+    const baseHex = normalizeHex(themeEntry?.rgb);
+    if (baseHex) {
+      return applyTint(baseHex, colorObj.tint || 0);
+    }
+  }
+
+  // Skip system/automatic indices (64, 65)
+  if (
+    typeof colorObj.indexed === 'number' &&
+    colorObj.indexed >= 0 &&
+    colorObj.indexed < EXCEL_INDEXED_PALETTE.length
   ) {
-    lastNonEmptyRow--;
+    return `#${EXCEL_INDEXED_PALETTE[colorObj.indexed]}`;
   }
 
-  const trimmedRows = rawRows.slice(0, lastNonEmptyRow + 1);
-  if (trimmedRows.length === 0) {
+  return null;
+}
+
+function extractCellBgHex(cell, themeScheme) {
+  const style = cell?.s;
+  if (!style) return null;
+
+  const fill = style.fill || style;
+  const patternType = fill.patternType;
+  if (patternType === 'none') return null;
+
+  const fgHex = resolveExcelColorObject(fill.fgColor, themeScheme);
+  if (fgHex) return fgHex;
+
+  // Fallback to bgColor only when not system-auto and not default white
+  const bgHex = resolveExcelColorObject(fill.bgColor, themeScheme);
+  if (bgHex && bgHex !== '#FFFFFF') return bgHex;
+
+  return null;
+}
+
+function getContrastingTextColor(hex) {
+  if (!hex || hex.length !== 7) return undefined;
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.58 ? '#0F172A' : '#FFFFFF';
+}
+
+function parseStyledWorksheet(XLSX, ws, themeScheme) {
+  if (!ws || !ws['!ref']) {
     return { rows: [], colCount: 0 };
   }
 
-  let maxCols = 0;
-  for (const row of trimmedRows) {
-    for (let c = row.length - 1; c >= 0; c--) {
-      if (String(row[c] ?? '').trim() !== '') {
-        if (c + 1 > maxCols) maxCols = c + 1;
-        break;
+  const range = XLSX.utils.decode_range(ws['!ref']);
+  const totalRows = range.e.r - range.s.r + 1;
+  const totalCols = range.e.c - range.s.c + 1;
+
+  // Cap pathological empty trailing ranges (Excel sometimes saves 65536 empty rows)
+  const safeRows = Math.min(totalRows, 1500);
+  const safeCols = Math.min(totalCols, 80);
+
+  const rawRows = [];
+  let lastMeaningfulRow = -1;
+  let maxMeaningfulCol = 0;
+
+  for (let r = 0; r < safeRows; r++) {
+    const rowCells = [];
+    let rowHasContent = false;
+
+    for (let c = 0; c < safeCols; c++) {
+      const addr = XLSX.utils.encode_cell({ r: range.s.r + r, c: range.s.c + c });
+      const cell = ws[addr];
+      const text = cell
+        ? cell.w !== undefined
+          ? String(cell.w)
+          : cell.v !== undefined && cell.v !== null
+            ? String(cell.v)
+            : ''
+        : '';
+
+      const bgColor = extractCellBgHex(cell, themeScheme);
+      const textColor = bgColor ? getContrastingTextColor(bgColor) : undefined;
+
+      if (text.trim() !== '' || bgColor) {
+        rowHasContent = true;
+        if (c + 1 > maxMeaningfulCol) maxMeaningfulCol = c + 1;
       }
+
+      rowCells.push({ text, bgColor, textColor });
+    }
+
+    rawRows.push(rowCells);
+    if (rowHasContent) {
+      lastMeaningfulRow = r;
     }
   }
 
-  const colCount = Math.max(maxCols, 1);
-  const normalized = trimmedRows.map((row) => {
-    const out = new Array(colCount);
-    for (let c = 0; c < colCount; c++) {
-      const val = row[c];
-      out[c] = val === undefined || val === null ? '' : String(val);
-    }
-    return out;
-  });
+  if (lastMeaningfulRow < 0) {
+    return { rows: [], colCount: 0 };
+  }
 
-  return { rows: normalized, colCount };
+  const colCount = Math.max(maxMeaningfulCol, 1);
+  const rows = rawRows.slice(0, lastMeaningfulRow + 1).map((row) => row.slice(0, colCount));
+
+  return { rows, colCount };
 }
 
 function looksLikeHtml(arrayBuffer) {
   const bytes = new Uint8Array(arrayBuffer.slice(0, 64));
   const prefix = String.fromCharCode(...bytes).trim().toLowerCase();
   return prefix.startsWith('<!doctype html') || prefix.startsWith('<html');
+}
+
+function looksLikePdf(arrayBuffer) {
+  const bytes = new Uint8Array(arrayBuffer.slice(0, 8));
+  const prefix = String.fromCharCode(...bytes);
+  return prefix.startsWith('%PDF-');
 }
 
 export default function FileViewerModal({ recurso, onClose }) {
@@ -86,12 +200,17 @@ export default function FileViewerModal({ recurso, onClose }) {
 
   const [estado, setEstado] = useState('loading'); // 'loading' | 'ready' | 'missing' | 'error'
   const [errorMsg, setErrorMsg] = useState('');
-  const [pdfBlobUrl, setPdfBlobUrl] = useState('');
+  const [pdfBuffer, setPdfBuffer] = useState(null);
   const [sheetNames, setSheetNames] = useState([]);
   const [sheetsData, setSheetsData] = useState({});
   const [activeSheet, setActiveSheet] = useState('');
   const [filtroTexto, setFiltroTexto] = useState('');
   const [reloadNonce, setReloadNonce] = useState(0);
+
+  const handlePdfRenderError = useCallback((msg) => {
+    setErrorMsg(msg);
+    setEstado('error');
+  }, []);
 
   // Lock background scroll, pause global slide shortcuts, and close on Escape
   useEffect(() => {
@@ -116,16 +235,15 @@ export default function FileViewerModal({ recurso, onClose }) {
     };
   }, [recurso, onClose]);
 
-  // Fetch + validate Content-Type (anti-Vite HTML fallback) for PDF (Blob URL) and Excel (SheetJS)
+  // Fetch + validate Content-Type (anti-Vite HTML fallback) for PDF (pdfjs Canvas) and Excel (SheetJS with cellStyles)
   useEffect(() => {
     if (!recurso) return undefined;
     let cancelled = false;
-    let createdBlobUrl = '';
 
     async function cargarArchivo() {
       setEstado('loading');
       setErrorMsg('');
-      setPdfBlobUrl('');
+      setPdfBuffer(null);
       setFiltroTexto('');
 
       try {
@@ -133,21 +251,20 @@ export default function FileViewerModal({ recurso, onClose }) {
           const response = await fetch(fileUrl);
           const contentType = (response.headers.get('content-type') || '').toLowerCase();
 
-          // Guard against Vite SPA fallback (text/html) or 404
-          if (!response.ok || contentType.includes('text/html') || !contentType.includes('application/pdf')) {
+          if (!response.ok || contentType.includes('text/html')) {
             if (!cancelled) setEstado('missing');
             return;
           }
 
-          const blob = await response.blob();
-          createdBlobUrl = URL.createObjectURL(blob);
+          const buffer = await response.arrayBuffer();
+          if (buffer.byteLength === 0 || looksLikeHtml(buffer) || !looksLikePdf(buffer)) {
+            if (!cancelled) setEstado('missing');
+            return;
+          }
 
           if (!cancelled) {
-            setPdfBlobUrl(createdBlobUrl);
+            setPdfBuffer(buffer);
             setEstado('ready');
-          } else {
-            URL.revokeObjectURL(createdBlobUrl);
-            createdBlobUrl = '';
           }
           return;
         }
@@ -168,18 +285,17 @@ export default function FileViewerModal({ recurso, onClose }) {
           }
 
           const XLSX = await import('xlsx');
-          const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
+          const workbook = XLSX.read(buffer, {
+            type: 'array',
+            cellDates: true,
+            cellStyles: true,
+          });
+          const themeScheme = workbook.Themes?.themeElements?.clrScheme || null;
           const names = workbook.SheetNames || [];
           const parsedSheets = {};
 
           for (const name of names) {
-            const ws = workbook.Sheets[name];
-            const raw = XLSX.utils.sheet_to_json(ws, {
-              header: 1,
-              raw: false,
-              defval: '',
-            });
-            parsedSheets[name] = normalizeSheetRows(raw);
+            parsedSheets[name] = parseStyledWorksheet(XLSX, workbook.Sheets[name], themeScheme);
           }
 
           if (!cancelled) {
@@ -204,12 +320,8 @@ export default function FileViewerModal({ recurso, onClose }) {
     }
 
     cargarArchivo();
-
     return () => {
       cancelled = true;
-      if (createdBlobUrl) {
-        URL.revokeObjectURL(createdBlobUrl);
-      }
     };
   }, [recurso, fileUrl, isPdf, isExcel, reloadNonce]);
 
@@ -223,7 +335,7 @@ export default function FileViewerModal({ recurso, onClose }) {
     }
     return currentSheet.rows
       .map((row, index) => ({ rowIndex: index + 1, cells: row }))
-      .filter(({ cells }) => cells.some((cell) => cell.toLowerCase().includes(query)));
+      .filter(({ cells }) => cells.some((cell) => cell.text.toLowerCase().includes(query)));
   }, [currentSheet, filtroTexto]);
 
   if (!recurso || typeof document === 'undefined') return null;
@@ -355,7 +467,7 @@ export default function FileViewerModal({ recurso, onClose }) {
             </div>
           )}
 
-          {/* Missing File Alert (Blocks Vite text/html fallback!) */}
+          {/* Missing File Alert */}
           {estado === 'missing' && (
             <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-500/45 bg-amber-500/12 text-amber-400">
@@ -368,7 +480,7 @@ export default function FileViewerModal({ recurso, onClose }) {
                 </div>
                 <p className="text-sm leading-relaxed text-slate-300">
                   El servidor no encontró el archivo{' '}
-                  <strong className="font-mono text-white">{recurso.filename}</strong> en la ruta esperada. Verificá que el archivo exista con ese nombre y extensión exactos:
+                  <strong className="font-mono text-white">{recurso.filename}</strong> en la ruta esperada.
                 </p>
               </div>
 
@@ -412,16 +524,12 @@ export default function FileViewerModal({ recurso, onClose }) {
             </div>
           )}
 
-          {/* PDF Blob URL Iframe Surface (Guaranteed real application/pdf) */}
-          {isPdf && estado === 'ready' && pdfBlobUrl && (
-            <iframe
-              title={`Visor PDF — ${recurso.filename}`}
-              src={pdfBlobUrl}
-              className="h-full w-full flex-1 border-0 bg-white"
-            />
+          {/* PDF Canvas Surface (Works natively on iOS, Android & Desktop without forcing download) */}
+          {isPdf && estado === 'ready' && pdfBuffer && (
+            <PdfCanvasViewer pdfBuffer={pdfBuffer} onError={handlePdfRenderError} />
           )}
 
-          {/* Excel Table Surface with Full Horizontal & Vertical Scroll */}
+          {/* Excel Table Surface with Original Cell Colors + Auto Contrast */}
           {isExcel && estado === 'ready' && currentSheet && (
             <div className="min-h-0 flex-1 overflow-auto">
               {currentSheet.rows.length === 0 ? (
@@ -451,40 +559,47 @@ export default function FileViewerModal({ recurso, onClose }) {
                   </thead>
 
                   <tbody className="divide-y divide-[#1F2937]/70">
-                    {filteredRows.map(({ rowIndex, cells }) => {
-                      const isFirstRow = rowIndex === 1;
-                      return (
-                        <tr
-                          key={rowIndex}
-                          className={
-                            isFirstRow
-                              ? 'bg-emerald-500/10 font-semibold text-emerald-100'
-                              : rowIndex % 2 === 0
-                                ? 'bg-[#0B0F19] text-slate-200 hover:bg-cyan-500/8'
-                                : 'bg-[#0E1422] text-slate-200 hover:bg-cyan-500/8'
-                          }
-                        >
-                          <td className="sticky left-0 border-r border-[#1F2937] bg-[#111827]/95 px-2 py-2 text-center text-[10px] font-semibold text-slate-500">
-                            {rowIndex}
-                          </td>
-                          {cells.map((cell, cIdx) => {
-                            const hasMatch =
-                              filtroTexto.trim() !== '' &&
-                              cell.toLowerCase().includes(filtroTexto.trim().toLowerCase());
-                            return (
-                              <td
-                                key={cIdx}
-                                className={`max-w-[360px] border-r border-[#1F2937]/60 px-3 py-2 align-top break-words whitespace-pre-wrap ${
-                                  hasMatch ? 'bg-amber-500/20 font-bold text-amber-200' : ''
-                                }`}
-                              >
-                                {cell}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      );
-                    })}
+                    {filteredRows.map(({ rowIndex, cells }) => (
+                      <tr
+                        key={rowIndex}
+                        className={
+                          rowIndex % 2 === 0
+                            ? 'bg-[#0B0F19] text-slate-200'
+                            : 'bg-[#0E1422] text-slate-200'
+                        }
+                      >
+                        <td className="sticky left-0 border-r border-[#1F2937] bg-[#111827]/95 px-2 py-2 text-center text-[10px] font-semibold text-slate-500">
+                          {rowIndex}
+                        </td>
+                        {cells.map((cell, cIdx) => {
+                          const hasMatch =
+                            filtroTexto.trim() !== '' &&
+                            cell.text.toLowerCase().includes(filtroTexto.trim().toLowerCase());
+
+                          const cellStyle = cell.bgColor
+                            ? {
+                                backgroundColor: cell.bgColor,
+                                color: cell.textColor,
+                                borderColor: 'rgba(15, 23, 42, 0.22)',
+                              }
+                            : undefined;
+
+                          return (
+                            <td
+                              key={cIdx}
+                              style={cellStyle}
+                              className={`max-w-[360px] border-r border-[#1F2937]/60 px-3 py-2 align-top break-words whitespace-pre-wrap ${
+                                cell.bgColor ? 'font-semibold' : ''
+                              } ${
+                                hasMatch ? 'ring-2 ring-inset ring-amber-400 font-extrabold' : ''
+                              }`}
+                            >
+                              {cell.text}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               )}

@@ -82,7 +82,7 @@ export default function HeroLanding({ onStartPresentation, onJumpToSlide, onJump
             </div>
 
             <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-[46px] lg:leading-[1.1]">
-              Capacitación Operativa de Redes:{' '}
+              Capacitación de Transmisión:{' '}
               <span className="bg-gradient-to-r from-emerald-400 via-cyan-400 to-sky-400 bg-clip-text text-transparent">
                 Infraestructura, Equipamiento y Asignaciones
               </span>
@@ -141,7 +141,7 @@ export default function HeroLanding({ onStartPresentation, onJumpToSlide, onJump
               </div>
               <div className="flex items-center justify-between">
                 <dt className="text-slate-400">Equipos Guía</dt>
-                <dd className="font-semibold text-cyan-300">6 Guías PDF</dd>
+                <dd className="font-semibold text-cyan-300">7 Guías PDF + 3 Videos</dd>
               </div>
               <div className="flex items-center justify-between">
                 <dt className="text-slate-400">Asignaciones</dt>

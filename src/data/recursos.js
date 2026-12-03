@@ -5,7 +5,7 @@
  * (nunca `/public/recursos/...`).
  *
  * Archivos locales:
- *   public/recursos/{videos|presentaciones|asignaciones}/
+ *   public/recursos/{videos|presentaciones|asignaciones|imagenes}/
  */
 
 export const BASE_URLS = {
@@ -81,6 +81,27 @@ export const VIDEOS_GPON = {
   ),
 };
 
+export const VIDEOS_EQUIPOS = {
+  osn9800: crearRecurso(
+    BASE_URLS.videos,
+    'videos',
+    'Guia_DWDM_Huawei_OSN9800_1080p.mp4',
+    'Video Guía — Huawei OSN 9800 (DWDM)'
+  ),
+  ciena6500: crearRecurso(
+    BASE_URLS.videos,
+    'videos',
+    'Capacitacion_DWDM_Ciena6500.mp4',
+    'Video Capacitación — Ciena 6500 (DWDM)'
+  ),
+  siemensHit: crearRecurso(
+    BASE_URLS.videos,
+    'videos',
+    'Guia_SDH_Siemens_hiT70xx_1080p.mp4',
+    'Video Guía — Siemens hiT 70xx (SDH)'
+  ),
+};
+
 export const PRESENTACIONES_EQUIPOS = {
   ma5800: crearRecurso(
     BASE_URLS.presentaciones,
@@ -93,6 +114,12 @@ export const PRESENTACIONES_EQUIPOS = {
     'presentaciones',
     'bbu5900.pdf',
     'Guía Básica — Huawei BBU5900'
+  ),
+  atn950: crearRecurso(
+    BASE_URLS.presentaciones,
+    'presentaciones',
+    'atn950.pdf',
+    'Guía Básica — Huawei ATN 950'
   ),
   ne40e: crearRecurso(
     BASE_URLS.presentaciones,

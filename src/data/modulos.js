@@ -1,8 +1,8 @@
-import { PRESENTACIONES_EQUIPOS } from './recursos';
+import { PRESENTACIONES_EQUIPOS, VIDEOS_EQUIPOS } from './recursos';
 
 export const CURSO_META = {
-  titulo: 'Capacitación Operativa de Redes: Infraestructura, Equipamiento y Asignaciones',
-  autoria: 'Capacitación Operativa de Redes — Por Laureano Hernández',
+  titulo: 'Capacitación de Transmisión: Infraestructura, Equipamiento y Asignaciones',
+  autoria: 'Capacitación de Transmisión — Instructor Laureano Hernández',
   instructor: 'Laureano Hernández',
   subtitulo:
     'Recorrido técnico integral desde los componentes de red, equipamiento core/acceso/transporte y lectura de asignaciones ADEFO / ADECIR / ADRED hasta arquitectura y diagnóstico GPON (MA5800).',
@@ -23,8 +23,8 @@ export const MODULOS_CURSO = [
     id: 2,
     codigo: '02',
     nombre: 'Equipos de Red',
-    sublabel: '6 Equipos · Guías PDF',
-    descripcion: 'Conociendo el hardware clave de acceso, móvil, backbone IP/MPLS y transporte óptico/SDH.',
+    sublabel: '7 Equipos · Guías y Videos',
+    descripcion: 'Conociendo el hardware clave de acceso, móvil, agregación IP/MPLS, backbone y transporte óptico/SDH.',
     primeraSlide: 'm2-equipos',
     slides: ['m2-equipos'],
   },
@@ -66,7 +66,7 @@ export const OBJETIVOS_CURSO = [
   {
     num: '02',
     titulo: 'Reconocer los equipos críticos de central y calle',
-    detalle: 'Ubicar físicamente y funcionalmente MA5800, BBU5900, NE40E, OSN 9800, Ciena 6500 y Siemens hiT 70xx.',
+    detalle: 'Ubicar físicamente y funcionalmente MA5800, BBU5900, ATN 950, NE40E, OSN 9800, Ciena 6500 y Siemens hiT 70xx.',
   },
   {
     num: '03',
@@ -134,7 +134,7 @@ export const COMPONENTES_RED = [
     orden: '02',
     nombre: 'Transporte',
     rol: 'Agregación y enrutamiento IP/MPLS',
-    equipos: 'Huawei NE40E (BNG/Borde) · NEX3',
+    equipos: 'Huawei ATN 950 · Huawei NE40E (BNG/Borde) · NEX3',
     asignacion: 'ADECIR / ADRED',
     descripcion:
       'Concentra el tráfico proveniente de múltiples OLTs, radio bases y clientes corporativos, aplicando políticas IP, MPLS, PPPoE/IPoE y QoS.',
@@ -156,7 +156,7 @@ export const COMPONENTES_RED = [
     orden: '04',
     nombre: 'Infraestructura Móvil',
     rol: 'Sitios celulares y backhaul LTE / 5G',
-    equipos: 'Huawei BBU5900 · Radio Bases · Enlaces 10GE',
+    equipos: 'Huawei BBU5900 · ATN 950 · Enlaces 10GE',
     asignacion: 'ADRED',
     descripcion:
       'Soporta el procesamiento banda base de radiobases 4G/5G (Overlay 5G) y su interconexión óptica dedicada hacia routers de borde NE40E.',
@@ -201,6 +201,18 @@ export const EQUIPOS_RED = [
     recurso: PRESENTACIONES_EQUIPOS.bbu5900,
   },
   {
+    id: 'atn950',
+    nombre: 'Huawei ATN 950',
+    categoria: 'ACCESO / AGREGACIÓN IP-MPLS',
+    badgeColor: 'cyan',
+    funcion:
+      'Router de acceso y agregación multiservicio IP/MPLS utilizado para backhaul móvil (conexión de BBUs), transporte metropolitano y servicios corporativos hacia los routers de borde NE40E.',
+    dondeAparece: 'Nodos de agregación metropolitana, sitios móviles con múltiples BBUs y cabeceras corporativas.',
+    asociacion: 'Presente en órdenes ADRED (backhaul móvil / agregación) y ADECIR (clientes empresariales).',
+    specsRapidas: ['Multiservicio IP/MPLS', 'Backhaul BBUs 10GE', 'Agregación → NE40E'],
+    recurso: PRESENTACIONES_EQUIPOS.atn950,
+  },
+  {
     id: 'ne40e',
     nombre: 'Huawei NE40E',
     categoria: 'Backbone IP / MPLS · BNG (H4)',
@@ -208,7 +220,7 @@ export const EQUIPOS_RED = [
     funcion:
       'Router de borde y agregación Capa 3 (identificado en nomenclatura operativa como H4). Termina sesiones PPPoE/IPoE, enlaces corporativos dedicados, backhaul móvil y enrutamiento MPLS.',
     dondeAparece: 'Centrales principales, nodos de agregación y cabecera de circuitos corporativos.',
-    asociacion: 'Protagonista en ADECIR (clientes dedicados), ADRED (enlaces a BBU) y Uplink de MA5800.',
+    asociacion: 'Protagonista en ADECIR (clientes dedicados), ADRED (enlaces a BBU/ATN) y Uplink de MA5800.',
     specsRapidas: ['Nomenclatura H4', 'Placas LPUF-51 / LPUF-240-E', 'BNG · IP/MPLS · QoS'],
     recurso: PRESENTACIONES_EQUIPOS.ne40e,
   },
@@ -223,6 +235,7 @@ export const EQUIPOS_RED = [
     asociacion: 'Infraestructura troncal crítica vinculada a proyectos ADRED y salida de nodos.',
     specsRapidas: ['DWDM / OTN Troncal', 'Múltiples lambdas', 'Protección óptica'],
     recurso: PRESENTACIONES_EQUIPOS.osn9800,
+    video: VIDEOS_EQUIPOS.osn9800,
   },
   {
     id: 'ciena6500',
@@ -235,6 +248,7 @@ export const EQUIPOS_RED = [
     asociacion: 'Soporta enlaces troncales ADRED y el transporte de Uplinks de OLTs remotas.',
     specsRapidas: ['DWDM Larga Distancia', 'Transponders 10G/100G', 'Anillos Nacionales'],
     recurso: PRESENTACIONES_EQUIPOS.ciena6500,
+    video: VIDEOS_EQUIPOS.ciena6500,
   },
   {
     id: 'siemensHit',
@@ -247,6 +261,7 @@ export const EQUIPOS_RED = [
     asociacion: 'Se identifica en inventarios de transmisión legada y migraciones hacia IP/DWDM.',
     specsRapidas: ['Tecnología SDH', 'Tramas STM-1 / STM-16', 'Transporte Legado'],
     recurso: PRESENTACIONES_EQUIPOS.siemensHit,
+    video: VIDEOS_EQUIPOS.siemensHit,
   },
 ];
 
@@ -270,7 +285,7 @@ export const TIPOS_ASIGNACION = [
     nombreCompleto: 'Asignación de Circuitos',
     color: 'cyan',
     alcance: 'Clientes corporativos críticos: bancos, supermercados, empresas, organismos gubernamentales e interconexión.',
-    equiposClave: ['H4 (Huawei NE40E)', 'NEX3', 'Placas LPUF / ROM'],
+    equiposClave: ['H4 (Huawei NE40E)', 'NEX3', 'ATN 950 / Placas LPUF'],
     queDefine:
       'Documenta el circuito punto a punto o acceso dedicado: cliente, ancho de banda contratado, router H4, shelf/slot/subslot/puerto, placa física, ROM y pelos de cable.',
     ejemplosUso: [
@@ -284,7 +299,7 @@ export const TIPOS_ASIGNACION = [
     nombreCompleto: 'Asignación de Red',
     color: 'amber',
     alcance: 'Recursos propios de infraestructura interna del operador: transmisión, radiobases (BBU), Data Center y enlaces internos.',
-    equiposClave: ['Huawei NE40E (H4)', 'Huawei BBU5900', 'OSN 9800 / Ciena 6500'],
+    equiposClave: ['Huawei NE40E (H4)', 'Huawei ATN 950 / BBU5900', 'OSN 9800 / Ciena 6500'],
     queDefine:
       'Vincula dos extremos propios de la red (Inicio → Fin) con exactitud de chasis, slot, puerto, capacidad (ej. 10 Gbps) y modelo de placa en ambos nodos.',
     ejemplosUso: [

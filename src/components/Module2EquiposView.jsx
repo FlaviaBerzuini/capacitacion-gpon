@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Cpu, MapPin, Server, Tag } from 'lucide-react';
+import { Cpu, MapPin, PlayCircle, Server, Tag } from 'lucide-react';
 import { EQUIPOS_RED } from '../data/modulos';
 import ResourceButton from './ResourceButton';
 import FileViewerModal from './FileViewerModal';
+import VideoModal from './VideoModal';
 
 function getBadgeStyle(color) {
   switch (color) {
@@ -19,6 +20,7 @@ function getBadgeStyle(color) {
 
 export default function Module2EquiposView() {
   const [guiaEnVista, setGuiaEnVista] = useState(null);
+  const [videoEnVista, setVideoEnVista] = useState(null);
 
   return (
     <div className="space-y-6">
@@ -28,13 +30,13 @@ export default function Module2EquiposView() {
             <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/12 px-3 py-1 font-mono text-xs font-bold text-emerald-300">
               MÓDULO 02 · EQUIPAMIENTO CRÍTICO
             </span>
-            <span className="rounded-lg border border-[#1F2937] bg-[#0B0F19] px-3 py-1 font-mono text-xs text-red-300">
-              6 Equipos Clave + Guías PDF
+            <span className="rounded-lg border border-[#1F2937] bg-[#0B0F19] px-3 py-1 font-mono text-xs text-cyan-300">
+              7 Equipos Clave · Guías PDF y Videos
             </span>
           </div>
 
           <span className="font-mono text-[11px] text-slate-400">
-            Guías locales en <code className="text-slate-200">public/recursos/presentaciones/</code>
+            Guías PDF y videos integrados en pantalla completa
           </span>
         </div>
 
@@ -42,10 +44,10 @@ export default function Module2EquiposView() {
           Conociendo los Equipos de la Red
         </h1>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-300 sm:text-base">
-          Identificá la función operativa, la ubicación en la arquitectura y visualizá directamente en pantalla la guía básica en PDF de cada plataforma que aparece en las asignaciones y reclamos.
+          Identificá la función operativa, la ubicación en la arquitectura y visualizá directamente en pantalla las 7 guías básicas en PDF y los 3 videos de capacitación DWDM / SDH.
         </p>
 
-        {/* 6 Equipment Technical Cards */}
+        {/* 7 Equipment Technical Cards */}
         <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {EQUIPOS_RED.map((equipo, index) => (
             <article
@@ -62,8 +64,8 @@ export default function Module2EquiposView() {
                     <Server className="h-3 w-3" />
                     {equipo.categoria}
                   </span>
-                  <span className="font-mono text-xs font-bold text-slate-600">
-                    0{index + 1}
+                  <span className="font-mono text-xs font-bold text-slate-500">
+                    {String(index + 1).padStart(2, '0')}
                   </span>
                 </div>
 
@@ -109,13 +111,29 @@ export default function Module2EquiposView() {
                 </div>
               </div>
 
-              <div className="mt-5 border-t border-[#1F2937] pt-3.5">
+              <div className="mt-5 space-y-2 border-t border-[#1F2937] pt-3.5">
                 <ResourceButton
                   recurso={equipo.recurso}
-                  label="Abrir Guía Básica"
+                  label="Abrir Guía Básica (PDF)"
                   compact
                   onPreview={setGuiaEnVista}
                 />
+
+                {equipo.video && (
+                  <button
+                    type="button"
+                    onClick={() => setVideoEnVista(equipo.video)}
+                    className="group flex w-full items-center justify-between gap-2 rounded-xl border border-cyan-500/45 bg-cyan-500/12 px-3 py-2 text-left text-xs transition-all hover:border-cyan-400 hover:bg-cyan-500/22 cursor-pointer"
+                  >
+                    <span className="flex items-center gap-2 font-mono font-bold text-cyan-200 group-hover:text-white">
+                      <PlayCircle className="h-4 w-4 shrink-0 text-cyan-400" />
+                      <span>Ver Video</span>
+                    </span>
+                    <span className="rounded bg-cyan-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-cyan-300">
+                      MP4
+                    </span>
+                  </button>
+                )}
               </div>
             </article>
           ))}
@@ -126,6 +144,13 @@ export default function Module2EquiposView() {
         <FileViewerModal
           recurso={guiaEnVista}
           onClose={() => setGuiaEnVista(null)}
+        />
+      )}
+
+      {videoEnVista && (
+        <VideoModal
+          video={videoEnVista}
+          onClose={() => setVideoEnVista(null)}
         />
       )}
     </div>
