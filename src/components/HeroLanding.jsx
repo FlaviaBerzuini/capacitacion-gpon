@@ -12,6 +12,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { CURSO_META, MODULOS_CURSO } from '../data/modulos';
+import { FORMULARIOS_CURSO } from '../data/recursos';
+import QrCard from './QrCard';
 
 const LABS_DESTACADOS = [
   {
@@ -158,6 +160,11 @@ export default function HeroLanding({ onStartPresentation, onJumpToSlide, onJump
             </dl>
           </div>
         </div>
+      </section>
+
+      {/* ATTENDANCE QR CARD (COMPACT) */}
+      <section aria-label="Registro de asistencia">
+        <QrCard formulario={FORMULARIOS_CURSO.asistencia} layout="horizontal" qrSize={124} />
       </section>
 
       {/* 5 OFFICIAL MODULES ROADMAP */}

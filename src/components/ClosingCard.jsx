@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Sparkles } from 'lucide-react';
+import { FORMULARIOS_CURSO } from '../data/recursos';
+import QrCard from './QrCard';
 
 const FRASE_CIERRE =
   '"En la red de transmisión, un haz de luz o un paquete de datos viaja a la velocidad de la fibra, pero el verdadero enlace lo construimos nosotros: cada puerto bien etiquetado, cada empalme limpio y cada vuelco pensado evitan que se corte lo que conecta a las personas. Los equipos cambian de lugar y los anillos evolucionan, pero cuando el trabajo en sala es prolijo y consciente, la señal siempre llega a destino."';
@@ -224,6 +226,11 @@ export default function ClosingCard({ onGoHome }) {
           </div>
         </div>
       </section>
+
+      {/* Survey QR Section below Closing Quote */}
+      <div className="mt-6 w-full max-w-3xl">
+        <QrCard formulario={FORMULARIOS_CURSO.encuesta} layout="horizontal" qrSize={132} />
+      </div>
     </div>
   );
 }

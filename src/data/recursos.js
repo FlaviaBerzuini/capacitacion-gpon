@@ -215,3 +215,24 @@ export const IMAGENES_ASIGNACIONES = {
     ),
   ],
 };
+
+export const FORMULARIOS_CURSO = {
+  asistencia: {
+    id: 'asistencia',
+    badge: 'ASISTENCIA · PRESENTE',
+    titulo: '¡Escaneá el QR y registrá el presente!',
+    subtitulo: 'Registrá tu presente con el número de Oferta Programada',
+    url: 'https://forms.office.com/r/DG2rr8Knmk?origin=lprLink',
+    botonTexto: 'Abrir formulario de Asistencia',
+    accent: 'emerald',
+  },
+  encuesta: {
+    id: 'encuesta',
+    badge: 'ENCUESTA DE CAPACITACIÓN',
+    titulo: '¡Escaneá el QR y completá la encuesta!',
+    subtitulo: 'Registrá tu encuesta con el número de Oferta Programada',
+    url: 'https://forms.office.com/r/zqhSWAPXwe?origin=lprLink',
+    botonTexto: 'Abrir formulario de Encuesta',
+    accent: 'cyan',
+  },
+};

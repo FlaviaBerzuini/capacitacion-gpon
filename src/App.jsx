@@ -11,6 +11,7 @@ import BlockSlide from './components/BlockSlide';
 import ClosingCard from './components/ClosingCard';
 import SlideNavFooter from './components/SlideNavFooter';
 import UsefulPhonesModal from './components/UsefulPhonesModal';
+import QrFormsModal from './components/QrFormsModal';
 
 const SLIDES_ORDEN = [
   { id: 'm1-objetivos', moduloId: 1, etiqueta: 'Módulo 1 · Objetivos e Importancia', hasDebate: false },
@@ -33,6 +34,7 @@ export default function App() {
   const [slideId, setSlideId] = useState(SLIDES_ORDEN[0].id);
   const [respuestaRevelada, setRespuestaRevelada] = useState(false);
   const [telefonosAbierto, setTelefonosAbierto] = useState(false);
+  const [qrFormsAbierto, setQrFormsAbierto] = useState(false);
 
   const slideIndex = useMemo(() => {
     const idx = SLIDES_ORDEN.findIndex((s) => s.id === slideId);
@@ -173,6 +175,7 @@ export default function App() {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onOpenPhones={() => setTelefonosAbierto(true)}
+        onOpenQrForms={() => setQrFormsAbierto(true)}
       />
 
       <div className="flex-1">
@@ -220,6 +223,11 @@ export default function App() {
       <UsefulPhonesModal
         abierto={telefonosAbierto}
         onClose={() => setTelefonosAbierto(false)}
+      />
+
+      <QrFormsModal
+        abierto={qrFormsAbierto}
+        onClose={() => setQrFormsAbierto(false)}
       />
     </div>
   );

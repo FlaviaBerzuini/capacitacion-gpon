@@ -1,4 +1,4 @@
-import { ChevronRight, Home, Keyboard, Phone, Presentation, Radio } from 'lucide-react';
+import { ChevronRight, Home, Keyboard, Phone, Presentation, QrCode, Radio } from 'lucide-react';
 import { CURSO_META, MODULOS_CURSO } from '../data/modulos';
 
 export default function NetworkProgressBar({
@@ -10,6 +10,7 @@ export default function NetworkProgressBar({
   onGoHome,
   onStartPresentation,
   onOpenPhones,
+  onOpenQrForms,
 }) {
   const moduloActivo =
     vista === 'presentacion'
@@ -56,6 +57,16 @@ export default function NetworkProgressBar({
               <span>revelar</span>
             </div>
           )}
+
+          {/* Always-accessible QR Forms Tab */}
+          <button
+            type="button"
+            onClick={onOpenQrForms}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/45 bg-emerald-500/12 px-2.5 py-1.5 font-mono text-xs font-bold text-emerald-200 transition-all hover:border-cyan-400 hover:bg-cyan-500/15 hover:text-cyan-200 cursor-pointer"
+          >
+            <QrCode className="h-3.5 w-3.5 text-emerald-400" />
+            <span>Asistencia / Encuesta</span>
+          </button>
 
           {/* Always-accessible Useful Phones Tab */}
           <button
