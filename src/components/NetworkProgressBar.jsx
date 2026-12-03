@@ -144,7 +144,9 @@ export default function NetworkProgressBar({
                   ? idx === 0
                     ? '1.1 Objetivos e Importancia'
                     : '1.2 Los 5 Componentes + Topología'
-                  : `Bloque ${idx + 1}`;
+                  : sid === 'm5-cierre'
+                    ? 'Cierre'
+                    : `Bloque ${idx + 1}`;
               return (
                 <button
                   key={sid}

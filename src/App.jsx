@@ -8,6 +8,7 @@ import Module2EquiposView from './components/Module2EquiposView';
 import Module3TiposView from './components/Module3TiposView';
 import Module4LecturaView from './components/Module4LecturaView';
 import BlockSlide from './components/BlockSlide';
+import ClosingCard from './components/ClosingCard';
 import SlideNavFooter from './components/SlideNavFooter';
 
 const SLIDES_ORDEN = [
@@ -23,6 +24,7 @@ const SLIDES_ORDEN = [
     etiqueta: `Módulo 5 · GPON Bloque ${b.id}/8`,
     hasDebate: true,
   })),
+  { id: 'm5-cierre', moduloId: 5, etiqueta: 'Cierre · Señal en Destino', hasDebate: false },
 ];
 
 export default function App() {
@@ -128,6 +130,15 @@ export default function App() {
         );
       case 'm4-inspector':
         return <Module4LecturaView />;
+      case 'm5-cierre':
+        return (
+          <ClosingCard
+            onGoHome={() => {
+              setVista('landing');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        );
       default:
         if (bloqueGponActivo) {
           return (

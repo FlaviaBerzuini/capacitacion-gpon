@@ -2,6 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, Loader2, Maximize2, ZoomIn, ZoomOut } from 'lucide-react';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
+function safeDestroy(target) {
+  if (!target) return;
+  try {
+    const maybePromise = target.destroy?.();
+    if (maybePromise && typeof maybePromise.catch === 'function') {
+      maybePromise.catch(() => {});
+    }
+  } catch {
+    // Ignore teardown errors during unmount
+  }
+}
+
 function PdfPageCanvas({ pdfDoc, pageNumber, baseWidth, zoom }) {
   const canvasRef = useRef(null);
   const [rendering, setRendering] = useState(true);
@@ -16,7 +28,7 @@ function PdfPageCanvas({ pdfDoc, pageNumber, baseWidth, zoom }) {
 
       try {
         const page = await pdfDoc.getPage(pageNumber);
-        if (cancelled) return;
+        if (cancelled || !canvasRef.current) return;
 
         const unscaledViewport = page.getViewport({ scale: 1 });
         const fitScale = Math.max(0.4, baseWidth / unscaledViewport.width);
@@ -35,7 +47,7 @@ function PdfPageCanvas({ pdfDoc, pageNumber, baseWidth, zoom }) {
         canvas.style.height = `${Math.floor(cssViewport.height)}px`;
 
         const ctx = canvas.getContext('2d', { alpha: false });
-        if (!ctx) return;
+        if (!ctx || cancelled) return;
 
         renderTask = page.render({
           canvasContext: ctx,
@@ -59,7 +71,7 @@ function PdfPageCanvas({ pdfDoc, pageNumber, baseWidth, zoom }) {
         try {
           renderTask.cancel();
         } catch {
-          // ignore cancellation errors
+          // Safe cleanup on unmount
         }
       }
     };
@@ -81,6 +93,9 @@ function PdfPageCanvas({ pdfDoc, pageNumber, baseWidth, zoom }) {
 
 export default function PdfCanvasViewer({ pdfBuffer, onError }) {
   const scrollRef = useRef(null);
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
+
   const [pdfDoc, setPdfDoc] = useState(null);
   const [numPages, setNumPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
@@ -93,49 +108,71 @@ export default function PdfCanvasViewer({ pdfBuffer, onError }) {
     const el = scrollRef.current;
     if (!el) return undefined;
 
+    let cancelled = false;
     const updateWidth = () => {
+      if (cancelled || !scrollRef.current) return;
       const padding = window.innerWidth < 640 ? 24 : 56;
-      const available = Math.max(280, Math.min(1080, el.clientWidth - padding));
+      const available = Math.max(280, Math.min(1080, scrollRef.current.clientWidth - padding));
       setContainerWidth(available);
     };
 
     updateWidth();
-    const observer = new ResizeObserver(updateWidth);
-    observer.observe(el);
-    return () => observer.disconnect();
+    let observer = null;
+    try {
+      observer = new ResizeObserver(updateWidth);
+      observer.observe(el);
+    } catch {
+      // Fallback if ResizeObserver is unavailable
+    }
+
+    return () => {
+      cancelled = true;
+      try {
+        observer?.disconnect();
+      } catch {
+        // Safe cleanup
+      }
+    };
   }, []);
 
-  // Load PDF document via pdfjs-dist
+  // Load PDF document via pdfjs-dist with crash-proof deferred cleanup
   useEffect(() => {
     if (!pdfBuffer) return undefined;
     let cancelled = false;
+    let loadingTask = null;
     let loadedDoc = null;
 
     async function initPdf() {
       setLoadingDoc(true);
+      setPdfDoc(null);
+      setNumPages(0);
       setCurrentPage(1);
       setZoom(1);
 
       try {
         const pdfjsLib = await import('pdfjs-dist');
+        if (cancelled) return;
+
         pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
-        const loadingTask = pdfjsLib.getDocument({
+        loadingTask = pdfjsLib.getDocument({
           data: new Uint8Array(pdfBuffer.slice(0)),
         });
-        loadedDoc = await loadingTask.promise;
 
-        if (!cancelled) {
-          setPdfDoc(loadedDoc);
-          setNumPages(loadedDoc.numPages);
-          setLoadingDoc(false);
-        } else {
-          loadedDoc.destroy();
+        const doc = await loadingTask.promise;
+        if (cancelled) {
+          setTimeout(() => safeDestroy(doc), 0);
+          return;
         }
+
+        loadedDoc = doc;
+        setPdfDoc(doc);
+        setNumPages(doc.numPages);
+        setLoadingDoc(false);
       } catch (err) {
         if (!cancelled) {
           setLoadingDoc(false);
-          onError?.(err?.message || 'No se pudo procesar el archivo PDF.');
+          onErrorRef.current?.(err?.message || 'No se pudo procesar el archivo PDF.');
         }
       }
     }
@@ -144,20 +181,26 @@ export default function PdfCanvasViewer({ pdfBuffer, onError }) {
 
     return () => {
       cancelled = true;
-      if (loadedDoc) {
-        loadedDoc.destroy();
-      }
+      const taskToClose = loadingTask;
+      const docToClose = loadedDoc;
+      // Defer destroy after React completes unmounting child canvases & cancelling renderTasks
+      setTimeout(() => {
+        safeDestroy(docToClose);
+        if (!docToClose) safeDestroy(taskToClose);
+      }, 0);
     };
-  }, [pdfBuffer, onError]);
+  }, [pdfBuffer]);
 
   // Track visible page while scrolling vertically
   useEffect(() => {
     const container = scrollRef.current;
     if (!container || numPages === 0) return undefined;
 
+    let cancelled = false;
     const handleScroll = () => {
-      const pageNodes = container.querySelectorAll('[data-pdf-page]');
-      const containerTop = container.getBoundingClientRect().top;
+      if (cancelled || !scrollRef.current) return;
+      const pageNodes = scrollRef.current.querySelectorAll('[data-pdf-page]');
+      const containerTop = scrollRef.current.getBoundingClientRect().top;
       let closestPage = 1;
       let minDist = Infinity;
 
@@ -174,7 +217,14 @@ export default function PdfCanvasViewer({ pdfBuffer, onError }) {
     };
 
     container.addEventListener('scroll', handleScroll, { passive: true });
-    return () => container.removeEventListener('scroll', handleScroll);
+    return () => {
+      cancelled = true;
+      try {
+        container.removeEventListener('scroll', handleScroll);
+      } catch {
+        // Safe cleanup
+      }
+    };
   }, [numPages]);
 
   const scrollToPage = (targetPage) => {

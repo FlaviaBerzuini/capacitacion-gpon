@@ -184,3 +184,56 @@ input[type="range"].noc-slider::-moz-range-thumb {
 ::-webkit-scrollbar-thumb:hover {
   background: #374151;
 }
+
+/* ClosingCard optical fiber animations */
+@keyframes fiberBeamTravel {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(420%);
+  }
+}
+
+.fiber-beam-travel {
+  animation: fiberBeamTravel 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes opticalPulseSweep {
+  0% {
+    transform: translateX(-100%) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(260%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.optical-pulse-sweep {
+  animation: opticalPulseSweep 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes sparkBurst {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 1;
+  }
+  65% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(var(--tx), var(--ty)) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.noc-spark {
+  animation: sparkBurst 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
