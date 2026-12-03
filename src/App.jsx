@@ -10,6 +10,7 @@ import Module4LecturaView from './components/Module4LecturaView';
 import BlockSlide from './components/BlockSlide';
 import ClosingCard from './components/ClosingCard';
 import SlideNavFooter from './components/SlideNavFooter';
+import UsefulPhonesModal from './components/UsefulPhonesModal';
 
 const SLIDES_ORDEN = [
   { id: 'm1-objetivos', moduloId: 1, etiqueta: 'Módulo 1 · Objetivos e Importancia', hasDebate: false },
@@ -24,13 +25,14 @@ const SLIDES_ORDEN = [
     etiqueta: `Módulo 5 · GPON Bloque ${b.id}/8`,
     hasDebate: true,
   })),
-  { id: 'm5-cierre', moduloId: 5, etiqueta: 'Cierre · Señal en Destino', hasDebate: false },
+  { id: 'm6-cierre', moduloId: 6, etiqueta: '6. Cierre · Mensaje Final', hasDebate: false },
 ];
 
 export default function App() {
   const [vista, setVista] = useState('landing'); // 'landing' | 'presentacion'
   const [slideId, setSlideId] = useState(SLIDES_ORDEN[0].id);
   const [respuestaRevelada, setRespuestaRevelada] = useState(false);
+  const [telefonosAbierto, setTelefonosAbierto] = useState(false);
 
   const slideIndex = useMemo(() => {
     const idx = SLIDES_ORDEN.findIndex((s) => s.id === slideId);
@@ -130,7 +132,7 @@ export default function App() {
         );
       case 'm4-inspector':
         return <Module4LecturaView />;
-      case 'm5-cierre':
+      case 'm6-cierre':
         return (
           <ClosingCard
             onGoHome={() => {
@@ -170,6 +172,7 @@ export default function App() {
           setVista('presentacion');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
+        onOpenPhones={() => setTelefonosAbierto(true)}
       />
 
       <div className="flex-1">
@@ -213,6 +216,11 @@ export default function App() {
           </p>
         </div>
       </footer>
+
+      <UsefulPhonesModal
+        abierto={telefonosAbierto}
+        onClose={() => setTelefonosAbierto(false)}
+      />
     </div>
   );
 }

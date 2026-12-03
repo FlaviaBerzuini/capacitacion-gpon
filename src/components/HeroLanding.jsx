@@ -166,12 +166,12 @@ export default function HeroLanding({ onStartPresentation, onJumpToSlide, onJump
           <div className="flex items-center gap-2">
             <Radio className="h-4.5 w-4.5 text-emerald-400" />
             <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-300">
-              Recorrido Oficial del Curso · 5 Módulos
+              Recorrido Oficial del Curso · 5 Módulos + Cierre
             </h2>
           </div>
         </div>
 
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {MODULOS_CURSO.map((modulo) => (
             <button
               key={modulo.id}
@@ -182,7 +182,7 @@ export default function HeroLanding({ onStartPresentation, onJumpToSlide, onJump
               <div>
                 <div className="flex items-center justify-between">
                   <span className="rounded border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-300">
-                    MÓDULO {modulo.codigo}
+                    {modulo.id === 6 ? 'CIERRE · 06' : `MÓDULO ${modulo.codigo}`}
                   </span>
                   <span className="font-mono text-[10px] text-slate-500">
                     {modulo.slides.length} {modulo.slides.length === 1 ? 'vista' : 'vistas'}

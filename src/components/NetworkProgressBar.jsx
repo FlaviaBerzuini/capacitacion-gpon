@@ -1,4 +1,4 @@
-import { ChevronRight, Home, Keyboard, Presentation, Radio } from 'lucide-react';
+import { ChevronRight, Home, Keyboard, Phone, Presentation, Radio } from 'lucide-react';
 import { CURSO_META, MODULOS_CURSO } from '../data/modulos';
 
 export default function NetworkProgressBar({
@@ -9,6 +9,7 @@ export default function NetworkProgressBar({
   onSelectSlide,
   onGoHome,
   onStartPresentation,
+  onOpenPhones,
 }) {
   const moduloActivo =
     vista === 'presentacion'
@@ -37,9 +38,9 @@ export default function NetworkProgressBar({
           </div>
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {vista === 'presentacion' && (
-            <div className="hidden items-center gap-1.5 rounded-lg border border-[#1F2937] bg-[#111827] px-2.5 py-1 font-mono text-[11px] text-slate-400 lg:flex">
+            <div className="hidden items-center gap-1.5 rounded-lg border border-[#1F2937] bg-[#111827] px-2.5 py-1 font-mono text-[11px] text-slate-400 xl:flex">
               <Keyboard className="h-3.5 w-3.5 text-cyan-400" />
               <kbd className="rounded border border-[#374151] bg-[#0B0F19] px-1.5 py-0.5 text-[10px] text-slate-200">
                 ←
@@ -55,6 +56,16 @@ export default function NetworkProgressBar({
               <span>revelar</span>
             </div>
           )}
+
+          {/* Always-accessible Useful Phones Tab */}
+          <button
+            type="button"
+            onClick={onOpenPhones}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/45 bg-cyan-500/12 px-2.5 py-1.5 font-mono text-xs font-bold text-cyan-200 transition-all hover:border-emerald-400 hover:bg-emerald-500/15 hover:text-emerald-200 cursor-pointer"
+          >
+            <Phone className="h-3.5 w-3.5 text-emerald-400" />
+            <span>Teléfonos útiles</span>
+          </button>
 
           <div className="inline-flex rounded-lg border border-[#1F2937] bg-[#111827] p-0.5">
             <button
@@ -85,18 +96,18 @@ export default function NetworkProgressBar({
         </div>
       </div>
 
-      {/* 5 Clickable Official Modules Bar */}
+      {/* 6 Clickable Main Modules Bar (5 Modules + 6. Cierre) */}
       <nav aria-label="Módulos del curso" className="mx-auto max-w-7xl px-3 py-2 sm:px-6">
-        <ol className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5">
+        <ol className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-6">
           {MODULOS_CURSO.map((modulo, index) => {
             const isActive = moduloActivo?.id === modulo.id;
             return (
-              <li key={modulo.id} className="flex items-center">
+              <li key={modulo.id} className="flex min-w-0 items-center">
                 <button
                   type="button"
                   onClick={() => onSelectModulo(modulo.id)}
                   aria-current={isActive ? 'step' : undefined}
-                  className={`group flex w-full items-center gap-2 rounded-lg border px-2.5 py-2 text-left transition-all cursor-pointer ${
+                  className={`group flex w-full min-w-0 items-center gap-2 rounded-lg border px-2.5 py-2 text-left transition-all cursor-pointer ${
                     isActive
                       ? 'border-emerald-500/75 bg-emerald-500/12 shadow-[0_0_20px_rgba(16,185,129,0.18)]'
                       : 'border-[#1F2937] bg-[#111827]/85 hover:border-cyan-500/50 hover:bg-[#111827]'
@@ -111,7 +122,7 @@ export default function NetworkProgressBar({
                   />
                   <div className="min-w-0 flex-1">
                     <div
-                      className={`truncate font-mono text-[11px] font-bold sm:text-xs ${
+                      className={`truncate font-mono text-[11px] font-bold ${
                         isActive ? 'text-emerald-300' : 'text-slate-200 group-hover:text-cyan-200'
                       }`}
                     >
@@ -124,7 +135,7 @@ export default function NetworkProgressBar({
                 </button>
 
                 {index < MODULOS_CURSO.length - 1 && (
-                  <ChevronRight className="ml-1 hidden h-3.5 w-3.5 shrink-0 text-slate-700 lg:block" />
+                  <ChevronRight className="ml-0.5 hidden h-3.5 w-3.5 shrink-0 text-slate-700 lg:block" />
                 )}
               </li>
             );
@@ -144,9 +155,7 @@ export default function NetworkProgressBar({
                   ? idx === 0
                     ? '1.1 Objetivos e Importancia'
                     : '1.2 Los 5 Componentes + Topología'
-                  : sid === 'm5-cierre'
-                    ? 'Cierre'
-                    : `Bloque ${idx + 1}`;
+                  : `Bloque ${idx + 1}`;
               return (
                 <button
                   key={sid}

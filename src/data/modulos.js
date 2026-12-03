@@ -53,7 +53,16 @@ export const MODULOS_CURSO = [
     sublabel: '8 Videos · Labs · Checklist',
     descripcion: 'Funcionamiento, transmisión óptica, presupuesto dBm, TDMA/Rogue ONT, conectores y cierre operativo.',
     primeraSlide: 'm5-b1',
-    slides: ['m5-b1', 'm5-b2', 'm5-b3', 'm5-b4', 'm5-b5', 'm5-b6', 'm5-b7', 'm5-b8', 'm5-cierre'],
+    slides: ['m5-b1', 'm5-b2', 'm5-b3', 'm5-b4', 'm5-b5', 'm5-b6', 'm5-b7', 'm5-b8'],
+  },
+  {
+    id: 6,
+    codigo: '06',
+    nombre: 'Cierre',
+    sublabel: 'Mensaje Final',
+    descripcion: 'Mensaje de cierre de la capacitación y pulso óptico final en destino.',
+    primeraSlide: 'm6-cierre',
+    slides: ['m6-cierre'],
   },
 ];
 
